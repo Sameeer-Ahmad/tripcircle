@@ -23,6 +23,12 @@ export async function getMe() {
   return { id, email, name };
 }
 
+export async function hasAccount() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  return data.user !== null;
+}
+
 export async function getUserId() {
   return (await getMe()).id;
 }
