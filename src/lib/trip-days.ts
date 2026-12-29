@@ -1,6 +1,7 @@
 import { addDays, formatShortDate } from "@/lib/dates";
 
 export const ideasDay = 0;
+export const wholeTrip = 0;
 
 const ideasColor = "#565b7d";
 const dayColors = ["#c9341a", "#4a3fb5", "#0f5f99", "#0b6e61", "#a8326e"];
@@ -12,6 +13,10 @@ export function getDayColor(dayNumber: number) {
 
 export function getDayName(dayNumber: number) {
   return dayNumber === ideasDay ? "Ideas" : `Day ${dayNumber}`;
+}
+
+export function getBookingDay(dayNumber: number) {
+  return dayNumber === wholeTrip ? "Whole trip" : `Day ${dayNumber}`;
 }
 
 type TripWithDays = {

@@ -40,7 +40,16 @@ const everything = {
     include: { options: { orderBy: { position: "asc" } }, votes: true },
     orderBy: { id: "asc" },
   },
+  bookings: { orderBy: { id: "asc" } },
 } satisfies Prisma.TripInclude;
+
+export const hotel = {
+  title: "Hotel",
+  kind: "hotel",
+  dayNumber: 0,
+  note: "",
+  link: "",
+} as const;
 
 export const bagaBeach = {
   name: "Baga Beach",
@@ -72,6 +81,13 @@ export function addTrip() {
       invites: { create: [{ role: "HELPER" }, { role: "VIEWER" }] },
       places: {
         create: { ...bagaBeach, position: 0, addedBy: people.owner },
+      },
+      bookings: {
+        create: {
+          ...hotel,
+          paper: "ticket.pdf",
+          addedById: people.owner,
+        },
       },
       polls: {
         create: {

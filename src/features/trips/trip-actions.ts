@@ -7,6 +7,7 @@ import { changeTrip } from "@/features/trips/change-trip";
 import { saveNewTrip } from "@/features/trips/new-trip";
 import { getOwnerProblem } from "@/features/trips/trip-access";
 import { tripSchema, type TripDetails } from "@/features/trips/trip-schema";
+import { deleteTripFiles } from "@/lib/files";
 import { getDayCount } from "@/lib/trips";
 
 export async function createTrip(details: TripDetails) {
@@ -45,6 +46,7 @@ export async function deleteTrip(tripId: string) {
 
   return changeTrip(tripId, async (tx) => {
     const { name } = await tx.trip.delete({ where: { id: tripId } });
+    await deleteTripFiles(tripId);
     return { news: `deleted ${name}` };
   });
 }
