@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { addMissingPhotos } from "@/features/places/add-missing-photos";
 import { addPlace } from "@/features/places/place-actions";
+import { copyTrip } from "@/features/public-trips/copy-actions";
 import { db } from "@/lib/db";
 import { findPlacePhoto } from "@/lib/place-photos";
 import { addPeople, addTrip, logIn, people, removePeople } from "./sample-trip";
@@ -70,18 +71,22 @@ test("a place that wasn't added gets no photo", async () => {
   expect(after).not.toHaveBeenCalled();
 });
 
-test("a new place gets its photo", async () => {
+test("a new place keeps its photo, also in a copy of the trip", async () => {
   jest.mocked(findPlacePhoto).mockResolvedValue(photo);
   const { id } = await addTrip();
 
   logIn("owner");
   expect(await addPlace(id, fort)).toBeUndefined();
   await finishWaitingWork();
+  await db.trip.update({ where: { id }, data: { isPublic: true } });
 
-  const { photoUrl } = await db.place.findFirstOrThrow({
-    where: { tripId: id, name: fort.name },
+  logIn("stranger");
+  expect(await copyTrip(id, "")).toBeUndefined();
+
+  const places = await db.place.findMany({
+    where: { name: fort.name, photoUrl: photo.url },
   });
-  expect(photoUrl).toBe(photo.url);
+  expect(places).toHaveLength(2);
 });
 
 test("searches again later if Wikipedia didn't answer", async () => {

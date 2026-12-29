@@ -25,7 +25,11 @@ import {
 } from "@/features/places/place-actions";
 import { addDay, removeDay, renameDay } from "@/features/plan/day-actions";
 import { getTripPlan } from "@/features/plan/plan-queries";
-import { deleteTrip, updateTrip } from "@/features/trips/trip-actions";
+import {
+  deleteTrip,
+  setTripPublic,
+  updateTrip,
+} from "@/features/trips/trip-actions";
 import { getMyTrips } from "@/features/trips/trip-queries";
 import {
   castVote,
@@ -99,6 +103,7 @@ const changesForPlanners: Record<string, Change> = {
 
 const changesForTheOwner: Record<string, Change> = {
   updateTrip: ({ id }) => updateTrip(id, dates),
+  setTripPublic: ({ id }) => setTripPublic(id, true),
   deleteTrip: ({ id }) => deleteTrip(id),
   changeRole: ({ id }) => changeRole(id, people.helper, "VIEWER"),
   removeFriend: ({ id }) => removeFriend(id, people.viewer),

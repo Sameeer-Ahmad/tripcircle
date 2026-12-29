@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, MapPinOff, Trash2 } from "lucide-react";
+import { Eye, EyeOff, MapPin, MapPinOff, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Menu } from "@/components/ui/menu";
@@ -18,6 +18,7 @@ export function PhotoControls({ photo }: { photo: Photo }) {
   const { openPhoto, setPhotoForSpot, setScreen } = useTripView();
   const { isSaving, save } = useSave();
   const [isDeleting, setIsDeleting] = useState(false);
+  const { isPublic } = photo;
 
   function change(changes: PhotoChanges) {
     save(() => updatePhoto(tripId, photo.id, changes));
@@ -67,6 +68,13 @@ export function PhotoControls({ photo }: { photo: Photo }) {
         label="More for this photo"
         items={[
           ...mapItems,
+          {
+            label: isPublic
+              ? "Hide from the public page"
+              : "Show on the public page",
+            icon: isPublic ? EyeOff : Eye,
+            onSelect: () => change({ isPublic: !isPublic }),
+          },
           {
             label: "Delete",
             icon: Trash2,

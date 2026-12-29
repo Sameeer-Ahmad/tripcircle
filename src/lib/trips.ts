@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { addDays, countDays } from "@/lib/dates";
+import { formatCount } from "@/lib/text";
 import { ideasDay } from "@/lib/trip-days";
 
 export const maxTripDays = 30;
@@ -26,6 +27,7 @@ export const coverPlaces = {
 
 type TripWithCover = {
   id: string;
+  cover: string | null;
   places: {
     dayNumber: number;
     kind: string;
@@ -33,13 +35,31 @@ type TripWithCover = {
   }[];
 };
 
-export function getCover({ id, places }: TripWithCover) {
+export function getSampleCover(name: string) {
+  return `/photos/covers/${name}.jpg`;
+}
+
+export function getSamplePhoto(placeName: string) {
+  const fileName = placeName
+    .toLowerCase()
+    .replaceAll("'", "")
+    .replaceAll(" ", "-");
+  return `/photos/places/${fileName}.jpg`;
+}
+
+export function getCover({ id, cover, places }: TripWithCover) {
+  if (cover) return getSampleCover(cover);
+
   const place = places.find(
     ({ dayNumber, kind, photo }) =>
       dayNumber !== ideasDay && coverKinds.includes(kind) && photo,
   );
   const firstCover = covers[parseInt(id[0], 16) % covers.length];
-  return place?.photo?.url ?? `/photos/covers/${firstCover}.jpg`;
+  return place?.photo?.url ?? getSampleCover(firstCover);
+}
+
+export function getTripSummary(dayCount: number, placeCount: number) {
+  return `${formatCount(dayCount, "day")}, ${formatCount(placeCount, "place")}`;
 }
 
 export function isFinished(
