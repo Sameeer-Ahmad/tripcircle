@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  HELPER
+  VIEWER
+}
+
+model Trip {
+  id        String       @id @default(uuid()) @db.Uuid
+  name      String
+  startDate DateTime?    @db.Date
+  endDate   DateTime?    @db.Date
+  dayCount  Int          @default(1)
+  createdAt DateTime     @default(now())
+  members   TripMember[]
+}
+
+model Person {
+  id          String       @id @db.Uuid
+  name        String
+  memberships TripMember[]
+}
+
+model TripMember {
+  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId   String   @db.Uuid
+  person   Person   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String   @db.Uuid
+  role     Role
+  joinedAt DateTime @default(now())
+
+  @@id([tripId, userId])
+  @@index([userId])
+}
