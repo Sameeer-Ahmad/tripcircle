@@ -1,6 +1,11 @@
 import { after } from "next/server";
 import { randomUUID } from "node:crypto";
-import { findUserId, getMe, getUserId } from "@/features/auth/session";
+import {
+  findUserId,
+  getMe,
+  getUserId,
+  hasAccount,
+} from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
@@ -18,6 +23,7 @@ export function logIn(person: PersonKind) {
   jest.mocked(getMe).mockResolvedValue({ id, email: "", name: person });
   jest.mocked(getUserId).mockResolvedValue(id);
   jest.mocked(findUserId).mockResolvedValue(id);
+  jest.mocked(hasAccount).mockResolvedValue(true);
 }
 
 export async function addPeople() {

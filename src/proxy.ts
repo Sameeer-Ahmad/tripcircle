@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { addNextPath, getNextPath } from "@/features/auth/next-path";
 
-const loginPaths = ["/login", "/signup"];
 const openPaths = ["/join", "/api/photos"];
+const loginPaths = ["/login", "/signup"];
 
 function sendWithoutLogin(request: NextRequest) {
   const headers = new Headers(request.headers);
@@ -61,6 +61,7 @@ export const config = {
     "/trips/:path*",
     "/api/:path*",
     "/join/:path*",
+    "/profile",
     "/login",
     "/signup",
   ],

@@ -1,7 +1,10 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { z } from "zod";
+import { getUserId } from "@/features/auth/session";
 import { makeNewLink } from "@/features/friends/new-link";
+import { personNameSchema } from "@/features/friends/person-name";
 import { tellFriends } from "@/features/live/tell-friends";
 import { returnItemsToEveryone } from "@/features/packing/return-items";
 import {
@@ -17,6 +20,24 @@ const friendIsGone = "This person isn't in the trip any more.";
 
 const friendIdSchema = z.uuid();
 const roleSchema = z.enum(friendRoleNames);
+
+export async function saveMyName(newName: string) {
+  const userId = await getUserId();
+  const name = personNameSchema.safeParse(newName);
+  if (!name.success) return name.error.issues[0].message;
+
+  await db.$transaction(async (tx) => {
+    const { memberships } = await tx.person.upsert({
+      where: { id: userId },
+      create: { id: userId, name: name.data },
+      update: { name: name.data },
+      include: { memberships: true },
+    });
+    for (const { tripId } of memberships)
+      await tellFriends(tx, { tripId, userId });
+  });
+  refresh();
+}
 
 function findFriend(tx: Transaction, tripId: string, friendId: string) {
   return tx.tripMember.findFirst({
