@@ -18,6 +18,12 @@ const isPlanned = { dayNumber: { not: ideasDay } };
 function getTripParts(userId: string) {
   return {
     polls: { where: { isClosed: false, votes: { none: { userId } } } },
+    packing: {
+      where: {
+        ticks: { none: { userId } },
+        OR: [{ broughtById: null }, { broughtById: userId }],
+      },
+    },
     members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
     _count: { select: { places: { where: isPlanned } } },
   } satisfies Prisma.TripInclude;
@@ -27,12 +33,17 @@ type TripWithParts = Prisma.TripGetPayload<{
   include: ReturnType<typeof getTripParts>;
 }>;
 
-function listTodos({ polls }: TripWithParts) {
+function listTodos({ polls, packing }: TripWithParts) {
   return [
     {
       path: "votes",
       count: polls.length,
       text: `${formatCount(polls.length, "vote")} waiting for you`,
+    },
+    {
+      path: "packing",
+      count: packing.length,
+      text: `${formatCount(packing.length, "thing")} to pack`,
     },
   ].filter(({ count }) => count > 0);
 }

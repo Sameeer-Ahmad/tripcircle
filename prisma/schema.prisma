@@ -24,6 +24,7 @@ model Trip {
   invites   Invite[]
   polls     Poll[]
   bookings  Booking[]
+  packing   PackingItem[]
   days      TripDay[]
   places    Place[]
 }
@@ -36,6 +37,8 @@ model Person {
   memberships TripMember[]
   votes       Vote[]
   bookings    Booking[]
+  packing     PackingItem[]
+  ticks       PackingTick[]
 }
 
 model TripMember {
@@ -138,4 +141,26 @@ model Booking {
   createdAt DateTime @default(now())
 
   @@index([tripId])
+}
+
+model PackingItem {
+  id          String        @id @default(uuid()) @db.Uuid
+  trip        Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId      String        @db.Uuid
+  text        String
+  broughtBy   Person?       @relation(fields: [broughtById], references: [id], onDelete: SetNull)
+  broughtById String?       @db.Uuid
+  createdAt   DateTime      @default(now())
+  ticks       PackingTick[]
+
+  @@index([tripId])
+}
+
+model PackingTick {
+  item   PackingItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId String      @db.Uuid
+  person Person      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String      @db.Uuid
+
+  @@id([itemId, userId])
 }

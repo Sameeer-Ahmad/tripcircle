@@ -6,6 +6,12 @@ import {
 import { changeRole, removeFriend } from "@/features/friends/friend-actions";
 import { replaceInvite } from "@/features/friends/invite-actions";
 import {
+  addPackingItem,
+  deletePackingItem,
+  tickPackingItem,
+  updatePackingItem,
+} from "@/features/packing/packing-actions";
+import {
   addPlace,
   deletePlace,
   movePin,
@@ -45,6 +51,7 @@ type Change = (trip: SampleTrip) => Promise<string | undefined>;
 
 const place = { ...bagaBeach, name: "Fort Aguada" };
 const train = { ...hotel, title: "Train", paper: null };
+const item = { text: "Torch", broughtById: null };
 const spot = { latitude: 10, longitude: 70 };
 const dates = { name: "New name", startDate: "", endDate: "" };
 
@@ -67,6 +74,12 @@ const changesForPlanners: Record<string, Change> = {
   addBooking: ({ id }) => addBooking(id, train),
   updateBooking: ({ id, bookings }) => updateBooking(id, bookings[0].id, train),
   deleteBooking: ({ id, bookings }) => deleteBooking(id, bookings[0].id),
+  addPackingItem: ({ id }) => addPackingItem(id, item),
+  updatePackingItem: ({ id, packing }) =>
+    updatePackingItem(id, packing[0].id, item),
+  tickPackingItem: ({ id, packing }) =>
+    tickPackingItem(id, packing[0].id, true),
+  deletePackingItem: ({ id, packing }) => deletePackingItem(id, packing[0].id),
 };
 
 const changesForTheOwner: Record<string, Change> = {

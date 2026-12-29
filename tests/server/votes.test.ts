@@ -35,7 +35,8 @@ async function readVotes() {
 
 async function readTodos() {
   const { otherTrips } = await getMyTrips();
-  return otherTrips[0].todos.map(({ text }) => text);
+  const votes = otherTrips[0].todos.find(({ path }) => path === "votes");
+  return votes?.text;
 }
 
 beforeAll(addPeople);
@@ -134,16 +135,16 @@ test("a trip has room for 20 votes", async () => {
 });
 
 test("My trips reminds planners of open votes until they have voted", async () => {
-  expect(await readTodos()).toEqual(["1 vote waiting for you"]);
+  expect(await readTodos()).toBe("1 vote waiting for you");
   await castVote(trip.id, poll.id, poll.options[0].id);
-  expect(await readTodos()).toEqual([]);
+  expect(await readTodos()).toBeUndefined();
 
   logIn("helper");
-  expect(await readTodos()).toEqual(["1 vote waiting for you"]);
+  expect(await readTodos()).toBe("1 vote waiting for you");
   logIn("owner");
   await changeRole(trip.id, people.helper, "VIEWER");
   logIn("helper");
-  expect(await readTodos()).toEqual([]);
+  expect(await readTodos()).toBeUndefined();
 });
 
 test("a stranger sees no votes", async () => {
