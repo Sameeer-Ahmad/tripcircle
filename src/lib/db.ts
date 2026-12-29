@@ -5,6 +5,9 @@ const globalForDb = globalThis as unknown as { db?: PrismaClient };
 
 function createClient() {
   const certificate = process.env.DATABASE_CERTIFICATE;
+  if (process.env.VERCEL && !certificate)
+    throw new Error("DATABASE_CERTIFICATE is missing");
+
   const adapter = new PrismaPg({
     connectionString: process.env.DATABASE_URL,
     ssl: certificate ? { ca: certificate } : undefined,

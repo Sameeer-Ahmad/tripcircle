@@ -16,7 +16,7 @@ const services = [
   },
   {
     name: "Vercel",
-    job: "Sends you the pages and saves your changes. It can see your internet address.",
+    job: "Sends you the pages and saves your changes. It can see your internet address. It keeps the places you search for and the roads of a day for up to a week, without your name.",
   },
   {
     name: "Gmail",
