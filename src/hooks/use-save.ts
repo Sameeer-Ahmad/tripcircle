@@ -1,4 +1,4 @@
-import { useTransition } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { connectionProblem } from "@/lib/text";
 
@@ -12,6 +12,14 @@ type SaveOptions = {
 export function useSave() {
   const showToast = useToast();
   const [isSaving, startTransition] = useTransition();
+  const isOnScreen = useRef(false);
+
+  useEffect(() => {
+    isOnScreen.current = true;
+    return () => {
+      isOnScreen.current = false;
+    };
+  }, []);
 
   function showProblem(message: string) {
     showToast({ message, isError: true });
@@ -23,8 +31,9 @@ export function useSave() {
   ) {
     startTransition(async () => {
       const problem = await change().catch(() => connectionProblem);
-      if (problem) onProblem(problem);
-      else onSaved?.();
+      if (!problem) onSaved?.();
+      else if (isOnScreen.current) onProblem(problem);
+      else showProblem(problem);
     });
   }
 

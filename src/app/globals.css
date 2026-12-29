@@ -69,7 +69,7 @@
 }
 
 @utility popover-menu {
-  position: absolute;
+  position: fixed;
   inset: auto;
   top: anchor(bottom);
   right: anchor(right);

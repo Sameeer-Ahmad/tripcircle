@@ -4,6 +4,7 @@ import {
   updateTrip,
 } from "@/features/trips/trip-actions";
 import { getMyTrips } from "@/features/trips/trip-queries";
+import { addDays, getToday, toDateInput } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { maxTripsPerPerson } from "@/lib/trips";
 import { logIn, people, removePeople, removeTrips } from "./sample-trip";
@@ -70,11 +71,24 @@ test("a trip can be deleted only once", async () => {
   expect(await deleteTrip(id)).toBe("You're not in this trip any more.");
 });
 
-test("one person can't make endless trips", async () => {
-  for (let count = 0; count < maxTripsPerPerson; count++)
-    await createTrip({ name: "Limit test", ...noDates });
-
-  expect(await createTrip({ name: "One more", ...noDates })).toBe(
-    "You can have up to 20 trips. Delete one first.",
+test("one person can't make endless trips, even all at once", async () => {
+  const tooMany = "You can have up to 20 trips. Delete one first.";
+  const answers = await Promise.all(
+    Array.from({ length: maxTripsPerPerson + 5 }, () =>
+      createTrip({ name: "Limit test", ...noDates }),
+    ),
   );
+
+  expect(answers.filter((answer) => answer === tooMany)).toHaveLength(5);
+  expect((await getMyTrips()).otherTrips).toHaveLength(maxTripsPerPerson);
+});
+
+test("a trip that is on stays on when you take away its last day", async () => {
+  const yesterday = toDateInput(addDays(getToday(), -1));
+  const nextWeek = toDateInput(addDays(getToday(), 6));
+  await createTrip({ name: "Goa", startDate: yesterday, endDate: nextWeek });
+  const { id } = await readMyTrip();
+
+  await updateTrip(id, { name: "Goa", startDate: yesterday, endDate: "" });
+  expect((await getMyTrips()).nextTrip).toMatchObject({ dayCount: 8 });
 });

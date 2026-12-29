@@ -7,14 +7,23 @@ export async function saveNewTrip(
   userId: string,
   trip: Prisma.TripCreateInput,
 ) {
-  const tripCount = await db.tripMember.count({
-    where: { userId, role: "OWNER" },
-  });
-  if (tripCount >= maxTripsPerPerson)
-    return `You can have up to ${maxTripsPerPerson} trips. Delete one first.`;
-
   await addMe();
-  await db.trip.create({
-    data: { ...trip, members: { create: { userId, role: "OWNER" } } },
+
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`
+      SELECT id FROM "Person" WHERE id = ${userId}::uuid FOR UPDATE
+    `;
+    const tripCount = await tx.tripMember.count({
+      where: { userId, role: "OWNER" },
+    });
+    if (tripCount >= maxTripsPerPerson)
+      return `You can have up to ${maxTripsPerPerson} trips. Delete one first.`;
+
+    await tx.trip.create({
+      data: {
+        ...trip,
+        members: { create: { userId, role: "OWNER" } },
+      },
+    });
   });
 }

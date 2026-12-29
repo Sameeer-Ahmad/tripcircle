@@ -40,13 +40,20 @@ test("keeps the old day count without a last day", () => {
 test("says when a trip starts and when it is over", () => {
   const dayBefore = new Date("2027-01-07");
   const dayAfter = new Date("2027-01-13");
-  const trip = { startDate: firstDay, endDate: lastDay };
+  const trip = { startDate: firstDay, endDate: lastDay, dayCount: 5 };
 
   expect(getDaysToGo(trip, dayBefore)).toBe(1);
   expect(getDaysToGo(trip, lastDay)).toBe(0);
   expect(getDaysToGo(trip, dayAfter)).toBeUndefined();
   expect(isFinished(trip, lastDay)).toBe(false);
   expect(isFinished(trip, dayAfter)).toBe(true);
+});
+
+test("a trip without a last day is over when its days are over", () => {
+  const trip = { startDate: firstDay, endDate: null, dayCount: 5 };
+
+  expect(isFinished(trip, lastDay)).toBe(false);
+  expect(isFinished(trip, new Date("2027-01-13"))).toBe(true);
 });
 
 test("says how long it takes until a trip starts", () => {
