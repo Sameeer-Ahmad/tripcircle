@@ -2,7 +2,17 @@
 
 @theme {
   --color-ink: #16191d;
+  --color-coral: #ff5a3c;
+  --color-action: #d63a1e;
+  --color-danger: #b02a12;
   --color-sun: #ffc845;
+  --color-panel: #f3f4f6;
+  --color-highlight: #ffeee8;
+  --color-muted: #565c66;
+  --color-field: #858b96;
+  --color-online: #22a06b;
+  --color-line: #e2e4e8;
+  --color-pine: #0e3b3a;
 }
 
 @theme inline {
@@ -16,4 +26,44 @@
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white;
+  }
+}
+
+@utility ticket {
+  overflow: clip;
+  mask:
+    radial-gradient(
+        circle at var(--tear) 0,
+        transparent 0.875rem,
+        black calc(0.875rem + 1px)
+      )
+      top / 100% 51% no-repeat,
+    radial-gradient(
+        circle at var(--tear) 100%,
+        transparent 0.875rem,
+        black calc(0.875rem + 1px)
+      )
+      bottom / 100% 51% no-repeat;
+}
+
+@utility ticket-down {
+  overflow: clip;
+  mask:
+    radial-gradient(
+        circle at 0 var(--tear),
+        transparent 0.75rem,
+        black calc(0.75rem + 1px)
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% var(--tear),
+        transparent 0.75rem,
+        black calc(0.75rem + 1px)
+      )
+      right / 51% 100% no-repeat;
 }
