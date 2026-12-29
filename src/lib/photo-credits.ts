@@ -7,6 +7,32 @@ export const photoCredits = [
     source: "https://cloudless.eox.at",
   },
   {
+    title: "Vasco da Gama station, on the home page",
+    author: "Deepak Patil",
+    license: "CC BY-SA 3.0",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Vasco_Railway_Station_Entrance_-_panoramio.jpg",
+  },
+  {
+    title: "Fish, curry and rice, on the home page",
+    author: "Fredericknoronha",
+    license: "CC BY-SA 4.0",
+    source:
+      "https://commons.wikimedia.org/wiki/File:Goan_typical_meal_--_fish,_curry_and_rice.jpg",
+  },
+  {
+    title: "Beach shack in Anjuna, on the home page",
+    author: "Amboeing747",
+    license: "CC BY 3.0",
+    source: "https://commons.wikimedia.org/wiki/File:Anjuna_goa_shacks.JPG",
+  },
+  {
+    title: "Chapora Fort, on the home page",
+    author: "Nikhilb239",
+    license: "CC BY 3.0",
+    source: "https://commons.wikimedia.org/wiki/File:Fort_Chapora_26012016.jpg",
+  },
+  {
     title: "India Gate",
     author: "Quintin Soloviev",
     license: "CC BY 4.0",
