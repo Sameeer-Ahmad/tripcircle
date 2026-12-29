@@ -1,6 +1,7 @@
 import {
   addPlace,
   deletePlace,
+  movePin,
   movePlace,
   updatePlace,
 } from "@/features/places/place-actions";
@@ -27,6 +28,7 @@ jest.mock("@/features/auth/session");
 type Change = (trip: SampleTrip) => Promise<string | undefined>;
 
 const place = { ...bagaBeach, name: "Fort Aguada" };
+const spot = { latitude: 10, longitude: 70 };
 const dates = { name: "New name", startDate: "", endDate: "" };
 
 const changesForPlanners: Record<string, Change> = {
@@ -34,6 +36,7 @@ const changesForPlanners: Record<string, Change> = {
   updatePlace: ({ id, places }) => updatePlace(id, places[0].id, place),
   movePlace: ({ id, places }) =>
     movePlace(id, { placeId: places[0].id, dayNumber: 2, index: 0 }),
+  movePin: ({ id, places }) => movePin(id, places[0].id, spot),
   deletePlace: ({ id, places }) => deletePlace(id, places[0].id),
   renameDay: ({ id }) => renameDay(id, 1, "Beaches"),
   addDay: ({ id }) => addDay(id),
@@ -129,6 +132,7 @@ test("a helper of one trip can't change a place of another trip", async () => {
   const isGone = "This place was already deleted.";
   expect(await updatePlace(otherTrip.id, placeId, place)).toBe(isGone);
   expect(await movePlace(otherTrip.id, move)).toBe(isGone);
+  expect(await movePin(otherTrip.id, placeId, spot)).toBe(isGone);
   expect(await deletePlace(otherTrip.id, placeId)).toBe(isGone);
   expect(await readTrip(trip.id)).toEqual(trip);
 });

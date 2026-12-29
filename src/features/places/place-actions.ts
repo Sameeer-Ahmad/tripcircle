@@ -4,7 +4,10 @@ import { z } from "zod";
 import { getUserId } from "@/features/auth/session";
 import {
   maxPlacesPerTrip,
+  placeChangesSchema,
   placeSchema,
+  spotSchema,
+  type PlaceChanges,
   type PlaceDetails,
 } from "@/features/places/place-schema";
 import { getNextPosition } from "@/features/plan/extra-days";
@@ -48,11 +51,11 @@ export async function addPlace(tripId: string, details: PlaceDetails) {
 export async function updatePlace(
   tripId: string,
   placeId: string,
-  details: PlaceDetails,
+  changes: PlaceChanges,
 ) {
   const notAllowed = await getEditProblem(tripId);
   if (notAllowed) return notAllowed;
-  const place = placeSchema.safeParse(details);
+  const place = placeChangesSchema.safeParse(changes);
   if (!place.success) return place.error.issues[0].message;
 
   const { dayNumber } = place.data;
@@ -89,6 +92,24 @@ export async function movePlace(tripId: string, newMove: PlaceMove) {
     const newOrder = moveInOrder(dayPlaceIds, placeId, index);
     for (const [position, id] of newOrder.entries())
       await tx.place.update({ where: { id }, data: { dayNumber, position } });
+  });
+}
+
+export async function movePin(
+  tripId: string,
+  placeId: string,
+  newSpot: { latitude: number; longitude: number },
+) {
+  const notAllowed = await getEditProblem(tripId);
+  if (notAllowed) return notAllowed;
+  const id = placeIdSchema.parse(placeId);
+  const spot = spotSchema.parse(newSpot);
+
+  return changeTrip(tripId, async (tx) => {
+    const place = await tx.place.findFirst({ where: { id, tripId } });
+    if (!place) return placeIsGone;
+
+    await tx.place.update({ where: { id }, data: spot });
   });
 }
 

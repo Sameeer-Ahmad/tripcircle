@@ -2,25 +2,38 @@
 
 import { useOptimistic, useState, type ReactNode } from "react";
 import { movePlace } from "@/features/places/place-actions";
-import type { Place, TripPlan } from "@/features/plan/plan-queries";
+import type { DayRoute, Place, TripPlan } from "@/features/plan/plan-queries";
+import { useDayRoutes } from "@/hooks/use-day-routes";
 import { useSave } from "@/hooks/use-save";
 import { TripPlanContext } from "@/hooks/use-trip-plan";
 import { TripViewContext, type OpenPlaceForm } from "@/hooks/use-trip-view";
 import { applyMove, type PlaceMove } from "@/lib/place-order";
 
-type TripProviderProps = { plan: TripPlan; children: ReactNode };
+type TripProviderProps = {
+  plan: TripPlan;
+  dayRoutes: Promise<DayRoute[]>;
+  children: ReactNode;
+};
 
-export function TripProvider({ plan, children }: TripProviderProps) {
+export function TripProvider({
+  plan,
+  dayRoutes: newRoutes,
+  children,
+}: TripProviderProps) {
   const { save } = useSave();
+  const dayRoutes = useDayRoutes(newRoutes);
   const [places, showMove] = useOptimistic<Place[], PlaceMove>(
     plan.places,
     applyMove,
   );
-  const [chosenDay, selectDay] = useState<number>();
+  const [screen, setScreen] = useState<"list" | "map">("list");
+  const [selectedDay, selectDay] = useState<number>();
+  const [selectedPlace, setSelectedPlace] = useState<{ id: string }>();
   const [placeForm, setPlaceForm] = useState<OpenPlaceForm>();
+  const [dayForNewPin, setDayForNewPin] = useState<number>();
 
-  const isDayGone = chosenDay !== undefined && chosenDay > plan.days.length;
-  const selectedDay = isDayGone ? undefined : chosenDay;
+  if (selectedDay !== undefined && selectedDay > plan.days.length)
+    selectDay(undefined);
 
   function handleMove(move: PlaceMove) {
     save(() => {
@@ -30,9 +43,22 @@ export function TripProvider({ plan, children }: TripProviderProps) {
   }
 
   return (
-    <TripPlanContext value={{ ...plan, places, movePlace: handleMove }}>
+    <TripPlanContext
+      value={{ ...plan, places, dayRoutes, movePlace: handleMove }}
+    >
       <TripViewContext
-        value={{ selectedDay, selectDay, placeForm, setPlaceForm }}
+        value={{
+          screen,
+          setScreen,
+          selectedDay,
+          selectDay,
+          selectedPlace,
+          selectPlace: ({ id }) => setSelectedPlace({ id }),
+          placeForm,
+          setPlaceForm,
+          dayForNewPin,
+          setDayForNewPin,
+        }}
       >
         {children}
       </TripViewContext>

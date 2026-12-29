@@ -3,6 +3,7 @@ import { guessKind, type PlaceKind } from "@/lib/place-kinds";
 
 const baseUrl = "https://api.geoapify.com/v1";
 const maxResults = 6;
+const maxWaitInMs = 5000;
 
 export type FoundPlace = {
   name: string;
@@ -22,12 +23,14 @@ type SearchResult = {
   lon: number;
 };
 
-function callGeoapify(path: string, options: Record<string, string>) {
+export function callGeoapify(path: string, options: Record<string, string>) {
   const query = new URLSearchParams({
     ...options,
     apiKey: process.env.GEOAPIFY_API_KEY!,
   });
-  return fetch(`${baseUrl}${path}?${query}`);
+  return fetch(`${baseUrl}${path}?${query}`, {
+    signal: AbortSignal.timeout(maxWaitInMs),
+  });
 }
 
 function getName(result: SearchResult) {

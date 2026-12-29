@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SiteHeader } from "@/components/layout/site-header";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getDayRoutes, getTripPlan } from "@/features/plan/plan-queries";
+import { TripPanels } from "@/features/plan/trip-panels";
+import { TripProvider } from "@/features/plan/trip-provider";
+
+export const metadata: Metadata = { title: "Trip plan | TripCircle" };
+
+type TripLayoutProps = LayoutProps<"/trips/[tripId]">;
+
+export default function TripLayout(props: TripLayoutProps) {
+  return (
+    <div className="flex h-dvh flex-col">
+      <Suspense fallback={<TripSkeleton />}>
+        <Trip {...props} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Trip({ params, children }: TripLayoutProps) {
+  const { tripId } = await params;
+  const plan = await getTripPlan(tripId);
+  if (!plan) notFound();
+
+  return (
+    <TripProvider key={plan.id} plan={plan} dayRoutes={getDayRoutes(plan)}>
+      <SiteHeader href="/trips" isWide />
+      <TripPanels>{children}</TripPanels>
+    </TripProvider>
+  );
+}
+
+function TripSkeleton() {
+  return (
+    <>
+      <SiteHeader href="/trips" isWide />
+      <Skeleton className="mx-4 mb-6 flex-1 sm:mx-6" />
+    </>
+  );
+}

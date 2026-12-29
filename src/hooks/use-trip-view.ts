@@ -1,13 +1,25 @@
 import { createContext, useContext } from "react";
 import type { Place } from "@/features/plan/plan-queries";
 
-export type OpenPlaceForm = { place: Place } | { dayNumber: number };
+export type PlaceDraft = {
+  dayNumber: number;
+  latitude?: number;
+  longitude?: number;
+};
+
+export type OpenPlaceForm = { place: Place } | { draft: PlaceDraft };
 
 type TripView = {
+  screen: "list" | "map";
+  setScreen: (screen: "list" | "map") => void;
   selectedDay: number | undefined;
   selectDay: (dayNumber: number | undefined) => void;
+  selectedPlace: { id: string } | undefined;
+  selectPlace: (place: { id: string }) => void;
   placeForm: OpenPlaceForm | undefined;
   setPlaceForm: (form: OpenPlaceForm | undefined) => void;
+  dayForNewPin: number | undefined;
+  setDayForNewPin: (dayNumber: number | undefined) => void;
 };
 
 export const TripViewContext = createContext<TripView | null>(null);

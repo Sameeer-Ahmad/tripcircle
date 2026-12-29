@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   addPlace,
+  movePin,
   movePlace,
   updatePlace,
 } from "@/features/places/place-actions";
@@ -89,6 +90,18 @@ test("a new day in the form puts the place at the end of that day", async () => 
 
   await updatePlace(trip.id, placeId, { ...bagaBeach, dayNumber: 2 });
   expect(await readPlaces()).toEqual(["2 Market", "2 Baga Beach"]);
+});
+
+test("changing a place in an old open page doesn't move its pin back", async () => {
+  const placeId = trip.places[0].id;
+  await movePin(trip.id, placeId, { latitude: 15.6, longitude: 73.8 });
+  await updatePlace(trip.id, placeId, { ...bagaBeach, note: "Go early" });
+
+  expect((await readTrip(trip.id))!.places[0]).toMatchObject({
+    note: "Go early",
+    latitude: 15.6,
+    longitude: 73.8,
+  });
 });
 
 test("many moves at once keep every place exactly once", async () => {

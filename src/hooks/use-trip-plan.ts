@@ -1,8 +1,9 @@
 import { createContext, useContext } from "react";
-import type { TripPlan } from "@/features/plan/plan-queries";
+import type { DayRoute, TripPlan } from "@/features/plan/plan-queries";
 import type { PlaceMove } from "@/lib/place-order";
 
 type TripPlanValue = TripPlan & {
+  dayRoutes: DayRoute[] | undefined;
   movePlace: (move: PlaceMove) => void;
 };
 

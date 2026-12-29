@@ -1,15 +1,20 @@
 "use client";
 
+import { MapPinPlus } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { PlacePicture } from "@/features/places/place-picture";
 import { usePlaceSearch } from "@/hooks/use-place-search";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import type { FoundPlace } from "@/lib/geoapify";
 
-type PlaceSearchProps = { onFound: (place: FoundPlace) => void };
+type PlaceSearchProps = {
+  onFound: (place: FoundPlace) => void;
+  onUseMap: () => void;
+};
 
-export function PlaceSearch({ onFound }: PlaceSearchProps) {
+export function PlaceSearch({ onFound, onUseMap }: PlaceSearchProps) {
   const { places } = useTripPlan();
   const [text, setText] = useState("");
   const lastPlace = places.at(-1);
@@ -63,6 +68,10 @@ export function PlaceSearch({ onFound }: PlaceSearchProps) {
           ))}
         </ul>
       )}
+      <Button variant="outline" onClick={onUseMap}>
+        <MapPinPlus className="size-5" aria-hidden />
+        Put a pin on the map myself
+      </Button>
     </div>
   );
 }

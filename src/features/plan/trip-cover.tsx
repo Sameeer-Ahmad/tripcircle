@@ -1,16 +1,12 @@
 "use client";
 
 import { PhotoStub } from "@/components/ui/photo-stub";
+import { TripFacts } from "@/features/plan/trip-facts";
 import { useTripPlan } from "@/hooks/use-trip-plan";
-import { formatCount } from "@/lib/text";
-import { ideasDay } from "@/lib/trip-days";
 import { formatCountdown } from "@/lib/trips";
 
 export function TripCover() {
-  const { name, dates, daysToGo, cover, days, places } = useTripPlan();
-  const plannedPlaces = places.filter(
-    ({ dayNumber }) => dayNumber !== ideasDay,
-  );
+  const { name, dates, daysToGo, cover } = useTripPlan();
 
   return (
     <header className="ticket-down sm:ticket flex flex-col rounded-3xl bg-white [--tear:7.5rem] sm:flex-row sm:[--tear:14rem]">
@@ -32,10 +28,7 @@ export function TripCover() {
             </p>
           )}
         </div>
-        <p className="text-muted">
-          {formatCount(days.length, "day")},{" "}
-          {formatCount(plannedPlaces.length, "place")}
-        </p>
+        <TripFacts />
       </div>
     </header>
   );
