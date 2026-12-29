@@ -33,10 +33,12 @@ export function useLiveTrip(tripId: string, myId: string) {
       await supabase.realtime.setAuth();
       if (isClosed) return;
 
-      channel.subscribe((status) => {
-        if (status !== "SUBSCRIBED") return;
-        router.refresh();
-        channel.track({});
+      channel.subscribe((status, error) => {
+        const isConnected = status === "SUBSCRIBED";
+        const isRefused = error?.message.startsWith("Unauthorized");
+        if (isConnected) channel.track({});
+        else setOnlineIds([]);
+        if (isConnected || isRefused) router.refresh();
       });
     }
 

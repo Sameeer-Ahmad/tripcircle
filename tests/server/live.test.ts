@@ -1,4 +1,5 @@
 import { changeRole, removeFriend } from "@/features/friends/friend-actions";
+import { replaceInvite } from "@/features/friends/invite-actions";
 import { addPlace } from "@/features/places/place-actions";
 import { db } from "@/lib/db";
 import { getTripTopic } from "@/lib/live";
@@ -68,6 +69,13 @@ test("a change tells the friends who did what", async () => {
     { text: "helper added Fort Aguada to Day 1", private: true },
     { text: "owner made helper a viewer", private: true },
   ]);
+});
+
+test("a new invite link reaches the other open pages without a message", async () => {
+  logIn("owner");
+  await replaceInvite(trip.id, "HELPER");
+
+  expect(await readNews()).toEqual([{ text: "", private: true }]);
 });
 
 test("a refused change tells nobody", async () => {

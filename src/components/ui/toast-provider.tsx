@@ -17,6 +17,16 @@ type ShownToast = Toast & { id: number };
 const maxToasts = 2;
 const showForMs = 6000;
 
+function addToast(toasts: ShownToast[], newToast: ShownToast) {
+  const allToasts = [...toasts, newToast];
+  if (allToasts.length <= maxToasts) return allToasts;
+
+  const oldest =
+    allToasts.find(({ isError, action }) => !isError && !action) ??
+    allToasts[0];
+  return allToasts.filter((toast) => toast !== oldest);
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [toasts, setToasts] = useState<ShownToast[]>([]);
@@ -29,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const showToast = useCallback((toast: Toast) => {
     const newToast = { ...toast, id: Date.now() + Math.random() };
-    setToasts((toasts) => [...toasts, newToast].slice(-maxToasts));
+    setToasts((toasts) => addToast(toasts, newToast));
   }, []);
 
   const closeToast = useCallback((id: number) => {
