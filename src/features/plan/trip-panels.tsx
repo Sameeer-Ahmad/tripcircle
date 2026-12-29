@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { LazyTripMap } from "@/features/map/lazy-trip-map";
 import { PlaceDialog } from "@/features/places/place-dialog";
 import { TripCover } from "@/features/plan/trip-cover";
+import { TripTabs } from "@/features/plan/trip-tabs";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
 import { cn } from "@/lib/cn";
@@ -22,12 +23,13 @@ export function TripPanels({ children }: { children: ReactNode }) {
     <main className="flex min-h-0 flex-1 flex-col lg:flex-row lg:pr-6 lg:pb-6">
       <div
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 lg:max-w-2xl",
+          "min-h-0 flex-1 scroll-pt-20 overflow-y-auto px-4 sm:px-6 lg:max-w-2xl",
           screen === "map" && "max-lg:hidden",
         )}
       >
         <TripCover />
-        <div className="grid grid-cols-1 content-start gap-5 pt-5 pb-6">
+        <TripTabs />
+        <div className="grid grid-cols-1 content-start gap-5 pt-1 pb-6">
           {children}
         </div>
       </div>

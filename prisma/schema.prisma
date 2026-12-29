@@ -22,6 +22,7 @@ model Trip {
   createdAt DateTime     @default(now())
   members   TripMember[]
   invites   Invite[]
+  polls     Poll[]
   days      TripDay[]
   places    Place[]
 }
@@ -32,6 +33,7 @@ model Person {
   searchDay   DateTime?    @db.Date
   searchCount Int          @default(0)
   memberships TripMember[]
+  votes       Vote[]
 }
 
 model TripMember {
@@ -81,4 +83,40 @@ model Place {
   createdAt DateTime @default(now())
 
   @@index([tripId, dayNumber, position])
+}
+
+model Poll {
+  id        String       @id @default(uuid()) @db.Uuid
+  trip      Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId    String       @db.Uuid
+  question  String
+  isClosed  Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  options   PollOption[]
+  votes     Vote[]
+
+  @@index([tripId])
+}
+
+model PollOption {
+  id       String @id @default(uuid()) @db.Uuid
+  poll     Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  pollId   String @db.Uuid
+  text     String
+  position Int
+  votes    Vote[]
+
+  @@index([pollId])
+}
+
+model Vote {
+  poll     Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  pollId   String     @db.Uuid
+  person   Person     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String     @db.Uuid
+  option   PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  optionId String     @db.Uuid
+
+  @@id([pollId, userId])
+  @@index([optionId])
 }

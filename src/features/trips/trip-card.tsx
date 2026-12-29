@@ -4,6 +4,7 @@ import { PickDatesButton } from "@/features/trips/pick-dates-button";
 import { TripMenu } from "@/features/trips/trip-menu";
 import { TripName } from "@/features/trips/trip-name";
 import type { TripCardInfo } from "@/features/trips/trip-queries";
+import { TripTodos } from "@/features/trips/trip-todos";
 import { formatCount } from "@/lib/text";
 import { roleNames } from "@/lib/roles";
 import { formatCountdown } from "@/lib/trips";
@@ -28,6 +29,7 @@ export function TripCard({ trip, color }: TripCardProps) {
             <span className="block">{formatCount(placeCount, "place")}</span>
           </p>
         </div>
+        <TripTodos trip={trip} />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {daysToGo !== undefined && (
             <p

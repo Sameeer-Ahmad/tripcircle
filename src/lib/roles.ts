@@ -11,7 +11,7 @@ export type FriendRole = Exclude<Role, "OWNER">;
 export const friendRoles = {
   HELPER: {
     label: "Help plan",
-    description: "Add and change places",
+    description: "Add and change places, and vote",
   },
   VIEWER: {
     label: "Only look",

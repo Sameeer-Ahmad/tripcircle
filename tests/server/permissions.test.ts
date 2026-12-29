@@ -11,6 +11,12 @@ import { addDay, removeDay, renameDay } from "@/features/plan/day-actions";
 import { getTripPlan } from "@/features/plan/plan-queries";
 import { deleteTrip, updateTrip } from "@/features/trips/trip-actions";
 import { getMyTrips } from "@/features/trips/trip-queries";
+import {
+  castVote,
+  closePoll,
+  createPoll,
+  deletePoll,
+} from "@/features/votes/poll-actions";
 import { db } from "@/lib/db";
 import {
   addPeople,
@@ -44,6 +50,12 @@ const changesForPlanners: Record<string, Change> = {
   renameDay: ({ id }) => renameDay(id, 1, "Beaches"),
   addDay: ({ id }) => addDay(id),
   removeDay: ({ id }) => removeDay(id, 2),
+  createPoll: ({ id }) =>
+    createPoll(id, { question: "When?", options: ["May", "June"] }),
+  castVote: ({ id, polls }) =>
+    castVote(id, polls[0].id, polls[0].options[0].id),
+  closePoll: ({ id, polls }) => closePoll(id, polls[0].id),
+  deletePoll: ({ id, polls }) => deletePoll(id, polls[0].id),
 };
 
 const changesForTheOwner: Record<string, Change> = {
