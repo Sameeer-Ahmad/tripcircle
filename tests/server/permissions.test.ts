@@ -1,13 +1,23 @@
+import {
+  addPlace,
+  deletePlace,
+  movePlace,
+  updatePlace,
+} from "@/features/places/place-actions";
+import { renameDay, setDayCount } from "@/features/plan/day-actions";
+import { getTripPlan } from "@/features/plan/plan-queries";
 import { deleteTrip, updateTrip } from "@/features/trips/trip-actions";
-import { getMyTrips, getTrip } from "@/features/trips/trip-queries";
+import { getMyTrips } from "@/features/trips/trip-queries";
 import { db } from "@/lib/db";
 import {
   addPeople,
   addTrip,
+  bagaBeach,
   logIn,
   readTrip,
   removePeople,
   removeTrips,
+  type PersonKind,
   type SampleTrip,
 } from "./sample-trip";
 
@@ -16,7 +26,18 @@ jest.mock("@/features/auth/session");
 
 type Change = (trip: SampleTrip) => Promise<string | undefined>;
 
+const place = { ...bagaBeach, name: "Fort Aguada" };
 const dates = { name: "New name", startDate: "", endDate: "" };
+
+const changesForPlanners: Record<string, Change> = {
+  addPlace: ({ id }) => addPlace(id, place),
+  updatePlace: ({ id, places }) => updatePlace(id, places[0].id, place),
+  movePlace: ({ id, places }) =>
+    movePlace(id, { placeId: places[0].id, dayNumber: 2, index: 0 }),
+  deletePlace: ({ id, places }) => deletePlace(id, places[0].id),
+  renameDay: ({ id }) => renameDay(id, 1, "Beaches"),
+  setDayCount: ({ id }) => setDayCount(id, 3),
+};
 
 const changesForTheOwner: Record<string, Change> = {
   updateTrip: ({ id }) => updateTrip(id, dates),
@@ -24,6 +45,20 @@ const changesForTheOwner: Record<string, Change> = {
 };
 
 let trip: SampleTrip;
+
+async function expectSaved(person: PersonKind, change: Change) {
+  logIn(person);
+  expect(await change(trip)).toBeUndefined();
+  expect(await readTrip(trip.id)).not.toEqual(trip);
+}
+
+async function expectRefused(person: PersonKind, change: Change) {
+  logIn(person);
+  expect(await change(trip)).toMatch(
+    /^Only the owner|^You're not in this trip/,
+  );
+  expect(await readTrip(trip.id)).toEqual(trip);
+}
 
 beforeAll(addPeople);
 
@@ -38,41 +73,61 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-describe.each(Object.entries(changesForTheOwner))("%s", (_name, change) => {
-  test("owner can", async () => {
-    logIn("owner");
-    expect(await change(trip)).toBeUndefined();
-    expect(await readTrip(trip.id)).not.toEqual(trip);
-  });
+describe.each(Object.entries(changesForPlanners))("%s", (_name, change) => {
+  test.each(["owner", "helper"] as const)("%s can", (person) =>
+    expectSaved(person, change),
+  );
 
-  test.each(["helper", "viewer", "stranger"] as const)(
-    "%s can't",
-    async (person) => {
-      logIn(person);
-      expect(await change(trip)).toMatch(
-        /^Only the owner|^You're not in this trip/,
-      );
-      expect(await readTrip(trip.id)).toEqual(trip);
-    },
+  test.each(["viewer", "stranger"] as const)("%s can't", (person) =>
+    expectRefused(person, change),
   );
 });
 
-test.each(["owner", "helper", "viewer"] as const)(
-  "%s can open the trip",
-  async (person) => {
+describe.each(Object.entries(changesForTheOwner))("%s", (_name, change) => {
+  test("owner can", () => expectSaved("owner", change));
+
+  test.each(["helper", "viewer", "stranger"] as const)("%s can't", (person) =>
+    expectRefused(person, change),
+  );
+});
+
+test.each([
+  ["owner", true],
+  ["helper", true],
+  ["viewer", false],
+] as const)(
+  "%s can open the trip, can change it: %s",
+  async (person, canEdit) => {
     logIn(person);
-    expect(await getTrip(trip.id)).toMatchObject({ id: trip.id });
+    expect(await getTripPlan(trip.id)).toMatchObject({ id: trip.id, canEdit });
     expect((await getMyTrips()).otherTrips).toHaveLength(1);
   },
 );
 
 test("a stranger can't open the trip or see it in the list", async () => {
   logIn("stranger");
-  expect(await getTrip(trip.id)).toBeNull();
+  expect(await getTripPlan(trip.id)).toBeNull();
   expect(await getMyTrips()).toEqual({ nextTrip: undefined, otherTrips: [] });
 });
 
 test("a made-up address opens nothing", async () => {
   logIn("owner");
-  expect(await getTrip("abc")).toBeNull();
+  expect(await getTripPlan("abc")).toBeNull();
+});
+
+test("a helper of one trip can't change a place of another trip", async () => {
+  const otherTrip = await addTrip();
+  const [{ id: placeId }] = trip.places;
+  await db.tripMember.deleteMany({
+    where: { tripId: trip.id, role: "HELPER" },
+  });
+  trip = (await readTrip(trip.id))!;
+
+  logIn("helper");
+  const move = { placeId, dayNumber: 2, index: 0 };
+  const isGone = "This place was already deleted.";
+  expect(await updatePlace(otherTrip.id, placeId, place)).toBe(isGone);
+  expect(await movePlace(otherTrip.id, move)).toBe(isGone);
+  expect(await deletePlace(otherTrip.id, placeId)).toBe(isGone);
+  expect(await readTrip(trip.id)).toEqual(trip);
 });

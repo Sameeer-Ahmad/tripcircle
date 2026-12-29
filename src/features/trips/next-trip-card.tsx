@@ -23,6 +23,7 @@ export function NextTripCard({ trip }: { trip: TripCardInfo }) {
         <dl className="flex flex-wrap gap-x-8 gap-y-4">
           <Fact label="Leave" value={trip.leaves} />
           <Fact label="Days" value={trip.dayCount} />
+          <Fact label="Places" value={trip.placeCount} />
         </dl>
       </div>
       <DaysToGo daysToGo={trip.daysToGo} />

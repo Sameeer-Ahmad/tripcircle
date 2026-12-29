@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { getUserId } from "@/features/auth/session";
+import { clearExtraDays } from "@/features/plan/extra-days";
 import { changeTrip } from "@/features/trips/change-trip";
 import { saveNewTrip } from "@/features/trips/new-trip";
 import { getOwnerProblem } from "@/features/trips/trip-access";
@@ -33,6 +34,7 @@ export async function updateTrip(tripId: string, details: TripDetails) {
       where: { id: tripId },
       data: { ...trip.data, dayCount },
     });
+    await clearExtraDays(tx, tripId, dayCount);
   });
 }
 

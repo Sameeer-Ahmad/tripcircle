@@ -21,11 +21,15 @@ model Trip {
   dayCount  Int          @default(1)
   createdAt DateTime     @default(now())
   members   TripMember[]
+  days      TripDay[]
+  places    Place[]
 }
 
 model Person {
   id          String       @id @db.Uuid
   name        String
+  searchDay   DateTime?    @db.Date
+  searchCount Int          @default(0)
   memberships TripMember[]
 }
 
@@ -39,4 +43,32 @@ model TripMember {
 
   @@id([tripId, userId])
   @@index([userId])
+}
+
+model TripDay {
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId    String @db.Uuid
+  dayNumber Int
+  title     String
+
+  @@id([tripId, dayNumber])
+}
+
+model Place {
+  id        String   @id @default(uuid()) @db.Uuid
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId    String   @db.Uuid
+  name      String
+  address   String
+  kind      String
+  latitude  Float
+  longitude Float
+  dayNumber Int
+  position  Int
+  time      String
+  note      String
+  addedBy   String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@index([tripId, dayNumber, position])
 }

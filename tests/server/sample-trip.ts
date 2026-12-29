@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findUserId, getMe, getUserId } from "@/features/auth/session";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
 export const people = {
@@ -30,7 +31,22 @@ export async function removePeople() {
   });
 }
 
-const everything = { members: { orderBy: { userId: "asc" } } } as const;
+const everything = {
+  members: { orderBy: { userId: "asc" } },
+  days: { orderBy: { dayNumber: "asc" } },
+  places: { orderBy: [{ dayNumber: "asc" }, { position: "asc" }] },
+} satisfies Prisma.TripInclude;
+
+export const bagaBeach = {
+  name: "Baga Beach",
+  address: "Goa",
+  kind: "beach",
+  latitude: 15.5,
+  longitude: 73.7,
+  dayNumber: 1,
+  time: "",
+  note: "",
+} as const;
 
 export function readTrip(id: string) {
   return db.trip.findUnique({ where: { id }, include: everything });
@@ -47,6 +63,9 @@ export function addTrip() {
           { userId: people.helper, role: "HELPER" },
           { userId: people.viewer, role: "VIEWER" },
         ],
+      },
+      places: {
+        create: { ...bagaBeach, position: 0, addedBy: people.owner },
       },
     },
     include: everything,

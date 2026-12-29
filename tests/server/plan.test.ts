@@ -1,0 +1,186 @@
+import { randomUUID } from "node:crypto";
+import {
+  addPlace,
+  movePlace,
+  updatePlace,
+} from "@/features/places/place-actions";
+import { maxPlacesPerTrip } from "@/features/places/place-schema";
+import { countSearch, maxSearchesPerDay } from "@/features/places/search-limit";
+import { renameDay, setDayCount } from "@/features/plan/day-actions";
+import { updateTrip } from "@/features/trips/trip-actions";
+import { getMyTrips } from "@/features/trips/trip-queries";
+import { db } from "@/lib/db";
+import {
+  addPeople,
+  addTrip,
+  bagaBeach,
+  logIn,
+  people,
+  readTrip,
+  removePeople,
+  removeTrips,
+  type SampleTrip,
+} from "./sample-trip";
+
+jest.mock("next/cache", () => ({ refresh: jest.fn() }));
+jest.mock("@/features/auth/session");
+
+let trip: SampleTrip;
+
+function add(name: string, dayNumber: number) {
+  return addPlace(trip.id, { ...bagaBeach, name, dayNumber });
+}
+
+async function readPlaces() {
+  const { places } = (await readTrip(trip.id))!;
+  return places.map(({ name, dayNumber }) => `${dayNumber} ${name}`);
+}
+
+async function findPlaceId(name: string) {
+  const place = await db.place.findFirstOrThrow({
+    where: { tripId: trip.id, name },
+  });
+  return place.id;
+}
+
+beforeAll(addPeople);
+
+beforeEach(async () => {
+  logIn("owner");
+  trip = await addTrip();
+});
+
+afterEach(removeTrips);
+
+afterAll(async () => {
+  await removePeople();
+  await db.$disconnect();
+});
+
+test("a new place goes to the end of its day", async () => {
+  await add("Fort", 1);
+  await add("Market", 2);
+  expect(await readPlaces()).toEqual(["1 Baga Beach", "1 Fort", "2 Market"]);
+});
+
+test("a place moves inside its day and to another day", async () => {
+  await add("Fort", 1);
+  await add("Market", 2);
+  const placeId = await findPlaceId("Fort");
+
+  await movePlace(trip.id, { placeId, dayNumber: 1, index: 0 });
+  expect(await readPlaces()).toEqual(["1 Fort", "1 Baga Beach", "2 Market"]);
+  await movePlace(trip.id, { placeId, dayNumber: 2, index: 0 });
+  expect(await readPlaces()).toEqual(["1 Baga Beach", "2 Fort", "2 Market"]);
+});
+
+test("a new day in the form puts the place at the end of that day", async () => {
+  await add("Market", 2);
+  const placeId = await findPlaceId("Baga Beach");
+
+  await updatePlace(trip.id, placeId, { ...bagaBeach, dayNumber: 2 });
+  expect(await readPlaces()).toEqual(["2 Market", "2 Baga Beach"]);
+});
+
+test("many moves at once keep every place exactly once", async () => {
+  for (const name of ["Fort", "Market", "Church"]) await add(name, 1);
+  const { places } = (await readTrip(trip.id))!;
+
+  await Promise.all(
+    places.map(({ id }) =>
+      movePlace(trip.id, { placeId: id, dayNumber: 2, index: 0 }),
+    ),
+  );
+  const saved = await db.place.findMany({ where: { tripId: trip.id } });
+  expect(saved.map(({ position }) => position).toSorted()).toEqual([
+    0, 1, 2, 3,
+  ]);
+});
+
+test("a shorter trip keeps the places of removed days as ideas", async () => {
+  await add("Museum", 0);
+  await add("Market", 2);
+  await renameDay(trip.id, 2, "Shopping");
+
+  await setDayCount(trip.id, 1);
+  expect(await readPlaces()).toEqual(["0 Museum", "0 Market", "1 Baga Beach"]);
+  expect((await readTrip(trip.id))?.days).toEqual([]);
+  expect((await getMyTrips()).otherTrips[0].placeCount).toBe(1);
+});
+
+test("new dates also keep the places of removed days", async () => {
+  await add("Market", 2);
+  const oneDay = { startDate: "2030-01-08", endDate: "2030-01-08" };
+
+  await updateTrip(trip.id, { name: "Goa", ...oneDay });
+  expect(await readPlaces()).toEqual(["0 Market", "1 Baga Beach"]);
+});
+
+test("the dates decide how many days a trip has", async () => {
+  const fiveDays = { startDate: "2030-01-08", endDate: "2030-01-12" };
+  await updateTrip(trip.id, { name: "Goa", ...fiveDays });
+
+  expect(await setDayCount(trip.id, 6)).toBe(
+    "The dates of the trip decide how many days it has.",
+  );
+  expect((await readTrip(trip.id))?.dayCount).toBe(5);
+});
+
+test.each([0, 31, 1.5])("refuses a trip of %s days", async (count) => {
+  expect(await setDayCount(trip.id, count)).toBe(
+    "A trip can have 1 to 30 days.",
+  );
+});
+
+test("nothing can go to a day that isn't there", async () => {
+  const placeId = trip.places[0].id;
+  const isGone = "That day isn't in the trip any more.";
+
+  expect(await add("Fort", 3)).toBe(isGone);
+  expect(
+    await updatePlace(trip.id, placeId, { ...bagaBeach, dayNumber: 3 }),
+  ).toBe(isGone);
+  expect(await movePlace(trip.id, { placeId, dayNumber: 3, index: 0 })).toBe(
+    isGone,
+  );
+  expect(await renameDay(trip.id, 3, "Beaches")).toBe(isGone);
+  expect(await readTrip(trip.id)).toEqual(trip);
+});
+
+test("a trip takes 100 places, even all at once", async () => {
+  const places = Array.from({ length: maxPlacesPerTrip - 3 }, (_, index) => ({
+    ...bagaBeach,
+    tripId: trip.id,
+    position: index + 1,
+    addedBy: people.owner,
+  }));
+  await db.place.createMany({ data: places });
+
+  const answers = await Promise.all(
+    ["A", "B", "C", "D"].map((name) => add(name, 1)),
+  );
+  const tooMany = "A trip can have up to 100 places.";
+  expect(answers.filter((answer) => answer === tooMany)).toHaveLength(2);
+  expect((await readTrip(trip.id))?.places).toHaveLength(maxPlacesPerTrip);
+});
+
+test("stops the searches of one person until the next day", async () => {
+  const setSearches = (searchDay: Date, searchCount: number) =>
+    db.person.update({
+      where: { id: people.owner },
+      data: { searchDay, searchCount },
+    });
+
+  await setSearches(new Date(), maxSearchesPerDay - 1);
+  expect(await countSearch(people.owner)).toEqual({ canSearch: true });
+  expect(await countSearch(people.owner)).toEqual({ canSearch: false });
+  expect(await countSearch(people.helper)).toEqual({ canSearch: true });
+
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  await setSearches(yesterday, maxSearchesPerDay);
+  expect(await countSearch(people.owner)).toEqual({ canSearch: true });
+});
+
+test("somebody without a trip can't search", async () => {
+  expect(await countSearch(randomUUID())).toEqual({ canSearch: false });
+});
