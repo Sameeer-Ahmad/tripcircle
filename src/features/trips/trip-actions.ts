@@ -35,6 +35,7 @@ export async function updateTrip(tripId: string, details: TripDetails) {
       data: { ...trip.data, dayCount },
     });
     await clearExtraDays(tx, tripId, dayCount);
+    return { news: "changed the name or dates of the trip" };
   });
 }
 
@@ -43,6 +44,7 @@ export async function deleteTrip(tripId: string) {
   if (notAllowed) return notAllowed;
 
   return changeTrip(tripId, async (tx) => {
-    await tx.trip.delete({ where: { id: tripId } });
+    const { name } = await tx.trip.delete({ where: { id: tripId } });
+    return { news: `deleted ${name}` };
   });
 }

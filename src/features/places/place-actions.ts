@@ -14,6 +14,7 @@ import { getNextPosition } from "@/features/plan/extra-days";
 import { changeTrip } from "@/features/trips/change-trip";
 import { getEditProblem } from "@/features/trips/trip-access";
 import { moveInOrder, type PlaceMove } from "@/lib/place-order";
+import { getDayName } from "@/lib/trip-days";
 
 const placeIsGone = "This place was already deleted.";
 const dayIsGone = "That day isn't in the trip any more.";
@@ -32,19 +33,20 @@ export async function addPlace(tripId: string, details: PlaceDetails) {
   const place = placeSchema.safeParse(details);
   if (!place.success) return place.error.issues[0].message;
 
-  const { dayNumber } = place.data;
+  const { name, dayNumber } = place.data;
   const addedBy = await getUserId();
 
   return changeTrip(tripId, async (tx, dayCount) => {
-    if (dayNumber > dayCount) return dayIsGone;
+    if (dayNumber > dayCount) return { problem: dayIsGone };
     const placeCount = await tx.place.count({ where: { tripId } });
     if (placeCount >= maxPlacesPerTrip)
-      return `A trip can have up to ${maxPlacesPerTrip} places.`;
+      return { problem: `A trip can have up to ${maxPlacesPerTrip} places.` };
 
     const position = await getNextPosition(tx, tripId, dayNumber);
     await tx.place.create({
       data: { ...place.data, tripId, position, addedBy },
     });
+    return { news: `added ${name} to ${getDayName(dayNumber)}` };
   });
 }
 
@@ -58,19 +60,20 @@ export async function updatePlace(
   const place = placeChangesSchema.safeParse(changes);
   if (!place.success) return place.error.issues[0].message;
 
-  const { dayNumber } = place.data;
+  const { name, dayNumber } = place.data;
   const id = placeIdSchema.parse(placeId);
 
   return changeTrip(tripId, async (tx, dayCount) => {
-    if (dayNumber > dayCount) return dayIsGone;
+    if (dayNumber > dayCount) return { problem: dayIsGone };
     const oldPlace = await tx.place.findFirst({ where: { id, tripId } });
-    if (!oldPlace) return placeIsGone;
+    if (!oldPlace) return { problem: placeIsGone };
 
     const position =
       oldPlace.dayNumber === dayNumber
         ? oldPlace.position
         : await getNextPosition(tx, tripId, dayNumber);
     await tx.place.update({ where: { id }, data: { ...place.data, position } });
+    return { news: `changed ${name}` };
   });
 }
 
@@ -80,9 +83,9 @@ export async function movePlace(tripId: string, newMove: PlaceMove) {
   const { placeId, dayNumber, index } = moveSchema.parse(newMove);
 
   return changeTrip(tripId, async (tx, dayCount) => {
-    if (dayNumber > dayCount) return dayIsGone;
+    if (dayNumber > dayCount) return { problem: dayIsGone };
     const place = await tx.place.findFirst({ where: { id: placeId, tripId } });
-    if (!place) return placeIsGone;
+    if (!place) return { problem: placeIsGone };
 
     const dayPlaces = await tx.place.findMany({
       where: { tripId, dayNumber },
@@ -92,6 +95,11 @@ export async function movePlace(tripId: string, newMove: PlaceMove) {
     const newOrder = moveInOrder(dayPlaceIds, placeId, index);
     for (const [position, id] of newOrder.entries())
       await tx.place.update({ where: { id }, data: { dayNumber, position } });
+
+    const dayName = getDayName(dayNumber);
+    if (place.dayNumber === dayNumber)
+      return { news: `changed the order of ${dayName}` };
+    return { news: `moved ${place.name} to ${dayName}` };
   });
 }
 
@@ -107,9 +115,10 @@ export async function movePin(
 
   return changeTrip(tripId, async (tx) => {
     const place = await tx.place.findFirst({ where: { id, tripId } });
-    if (!place) return placeIsGone;
+    if (!place) return { problem: placeIsGone };
 
     await tx.place.update({ where: { id }, data: spot });
+    return { news: `moved the pin of ${place.name}` };
   });
 }
 
@@ -120,8 +129,9 @@ export async function deletePlace(tripId: string, placeId: string) {
 
   return changeTrip(tripId, async (tx) => {
     const place = await tx.place.findFirst({ where: { id, tripId } });
-    if (!place) return placeIsGone;
+    if (!place) return { problem: placeIsGone };
 
     await tx.place.delete({ where: { id } });
+    return { news: `deleted ${place.name}` };
   });
 }

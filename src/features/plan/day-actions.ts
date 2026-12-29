@@ -5,6 +5,7 @@ import { clearExtraDays } from "@/features/plan/extra-days";
 import { changeTrip, type Transaction } from "@/features/trips/change-trip";
 import { getEditProblem } from "@/features/trips/trip-access";
 import { maxNameLength } from "@/lib/text";
+import { getDayName } from "@/lib/trip-days";
 import { maxTripDays } from "@/lib/trips";
 
 const daysHaveChanged = "The days have just changed. Please look again.";
@@ -26,13 +27,14 @@ export async function renameDay(
 
   return changeTrip(tripId, async (tx, dayCount) => {
     if (dayNumber < 1 || dayNumber > dayCount)
-      return "That day isn't in the trip any more.";
+      return { problem: "That day isn't in the trip any more." };
 
     await tx.tripDay.upsert({
       where: { tripId_dayNumber: { tripId, dayNumber } },
       create: { tripId, dayNumber, title: title.data },
       update: { title: title.data },
     });
+    return { news: `changed the title of ${getDayName(dayNumber)}` };
   });
 }
 
@@ -51,9 +53,11 @@ export async function addDay(tripId: string) {
   const notAllowed = await getEditProblem(tripId);
   if (notAllowed) return notAllowed;
 
-  return changeTrip(tripId, (tx, dayCount) =>
-    saveDayCount(tx, tripId, dayCount + 1),
-  );
+  return changeTrip(tripId, async (tx, dayCount) => {
+    const newDay = dayCount + 1;
+    const problem = await saveDayCount(tx, tripId, newDay);
+    return problem ? { problem } : { news: `added ${getDayName(newDay)}` };
+  });
 }
 
 export async function removeDay(tripId: string, dayNumber: number) {
@@ -61,7 +65,8 @@ export async function removeDay(tripId: string, dayNumber: number) {
   if (notAllowed) return notAllowed;
 
   return changeTrip(tripId, async (tx, dayCount) => {
-    if (dayNumber !== dayCount) return daysHaveChanged;
-    return saveDayCount(tx, tripId, dayCount - 1);
+    if (dayNumber !== dayCount) return { problem: daysHaveChanged };
+    const problem = await saveDayCount(tx, tripId, dayCount - 1);
+    return problem ? { problem } : { news: `removed ${getDayName(dayNumber)}` };
   });
 }

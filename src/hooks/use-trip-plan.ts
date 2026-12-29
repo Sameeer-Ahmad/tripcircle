@@ -4,6 +4,7 @@ import type { PlaceMove } from "@/lib/place-order";
 
 type TripPlanValue = TripPlan & {
   dayRoutes: DayRoute[] | undefined;
+  onlineIds: string[];
   movePlace: (move: PlaceMove) => void;
 };
 

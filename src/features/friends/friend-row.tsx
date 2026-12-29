@@ -13,11 +13,12 @@ import { useTripPlan } from "@/hooks/use-trip-plan";
 import { roleNames, type FriendRole } from "@/lib/roles";
 
 export function FriendRow({ friend }: { friend: Friend }) {
-  const { id, isOwner } = useTripPlan();
+  const { id, isOwner, onlineIds } = useTripPlan();
   const { save } = useSave();
   const showToast = useToast();
   const [isRemoving, setIsRemoving] = useState(false);
   const { name, role, isMe } = friend;
+  const isOnline = onlineIds.includes(friend.id);
 
   function giveRole(newRole: FriendRole) {
     const message =
@@ -50,12 +51,15 @@ export function FriendRow({ friend }: { friend: Friend }) {
 
   return (
     <li className="flex min-h-14 items-center gap-3">
-      <Avatar friend={friend} />
+      <Avatar friend={friend} isOnline={isOnline} />
       <span className="min-w-0 flex-1">
         <span className="block font-bold wrap-anywhere">
           {name} {isMe && "(you)"}
         </span>
-        <span className="text-muted block text-sm">{roleNames[role]}</span>
+        <span className="text-muted block text-sm">
+          {roleNames[role]}
+          {isOnline && ", here now"}
+        </span>
       </span>
       {isOwner && !isMe && (
         <Menu
