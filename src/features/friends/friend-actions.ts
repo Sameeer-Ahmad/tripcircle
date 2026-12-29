@@ -2,10 +2,11 @@
 
 import { z } from "zod";
 import { makeNewLink } from "@/features/friends/new-link";
+import { tellFriends } from "@/features/live/tell-friends";
 import { changeTrip, type Transaction } from "@/features/trips/change-trip";
 import { getMember, getOwnerProblem } from "@/features/trips/trip-access";
 import { db } from "@/lib/db";
-import { friendRoleNames, type FriendRole } from "@/lib/roles";
+import { friendRoleNames, roleNames, type FriendRole } from "@/lib/roles";
 
 const friendIsGone = "This person isn't in the trip any more.";
 
@@ -15,6 +16,7 @@ const roleSchema = z.enum(friendRoleNames);
 function findFriend(tx: Transaction, tripId: string, friendId: string) {
   return tx.tripMember.findFirst({
     where: { tripId, userId: friendId, role: { not: "OWNER" } },
+    include: { person: true },
   });
 }
 
@@ -30,13 +32,16 @@ export async function changeRole(
 
   return changeTrip(tripId, async (tx) => {
     const friend = await findFriend(tx, tripId, userId);
-    if (!friend) return friendIsGone;
+    if (!friend) return { problem: friendIsGone };
 
     await tx.tripMember.update({
       where: { tripId_userId: { tripId, userId } },
       data: { role },
     });
     if (role === "VIEWER") await makeNewLink(tx, tripId, "HELPER");
+    return {
+      news: `made ${friend.person.name} a ${roleNames[role].toLowerCase()}`,
+    };
   });
 }
 
@@ -47,12 +52,13 @@ export async function removeFriend(tripId: string, friendId: string) {
 
   return changeTrip(tripId, async (tx) => {
     const friend = await findFriend(tx, tripId, userId);
-    if (!friend) return friendIsGone;
+    if (!friend) return { problem: friendIsGone };
 
     await tx.tripMember.delete({
       where: { tripId_userId: { tripId, userId } },
     });
     for (const role of friendRoleNames) await makeNewLink(tx, tripId, role);
+    return { news: `removed ${friend.person.name}` };
   });
 }
 
@@ -65,4 +71,5 @@ export async function leaveTrip(tripId: string) {
   await db.tripMember.delete({
     where: { tripId_userId: { tripId, userId } },
   });
+  await tellFriends(db, { tripId, userId, news: "left the trip" });
 }

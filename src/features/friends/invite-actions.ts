@@ -7,6 +7,7 @@ import { addNextPath } from "@/features/auth/next-path";
 import { findUserId } from "@/features/auth/session";
 import { findInvite } from "@/features/friends/invite-queries";
 import { makeNewLink } from "@/features/friends/new-link";
+import { tellFriends } from "@/features/live/tell-friends";
 import { lockTrip } from "@/features/trips/change-trip";
 import { getOwnerProblem } from "@/features/trips/trip-access";
 import { db } from "@/lib/db";
@@ -43,5 +44,6 @@ export async function joinTrip(token: string) {
     if (members.length >= maxPeoplePerTrip) return tripIsFull;
 
     await tx.tripMember.create({ data: { tripId, userId, role } });
+    await tellFriends(tx, { tripId, userId, news: "joined the trip" });
   });
 }

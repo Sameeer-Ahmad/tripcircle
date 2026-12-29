@@ -28,11 +28,13 @@ export const plan = {
   hasEndDate: false,
   days: [],
   places: [],
+  myId: asha.id,
   isOwner: true,
   canEdit: true,
   friends: [asha, rahul],
   invites: [],
   dayRoutes: [],
+  onlineIds: [],
   movePlace: jest.fn(),
 };
 

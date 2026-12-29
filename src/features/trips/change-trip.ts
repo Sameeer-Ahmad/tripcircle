@@ -1,8 +1,12 @@
 import { refresh } from "next/cache";
+import { getUserId } from "@/features/auth/session";
+import { tellFriends } from "@/features/live/tell-friends";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
 export type Transaction = Prisma.TransactionClient;
+
+type ChangeResult = { problem: string } | { news: string };
 
 export async function lockTrip(tx: Transaction, tripId: string) {
   const [trip] = await tx.$queryRaw<{ dayCount: number }[]>`
@@ -13,14 +17,20 @@ export async function lockTrip(tx: Transaction, tripId: string) {
 
 export async function changeTrip(
   tripId: string,
-  change: (tx: Transaction, dayCount: number) => Promise<string | void>,
+  change: (tx: Transaction, dayCount: number) => Promise<ChangeResult>,
 ) {
-  const problem = await db.$transaction(async (tx) => {
+  const userId = await getUserId();
+
+  const result = await db.$transaction(async (tx): Promise<ChangeResult> => {
     const trip = await lockTrip(tx, tripId);
-    if (!trip) return "This trip was already deleted.";
-    return change(tx, trip.dayCount);
+    if (!trip) return { problem: "This trip was already deleted." };
+
+    const result = await change(tx, trip.dayCount);
+    if ("news" in result)
+      await tellFriends(tx, { tripId, userId, news: result.news });
+    return result;
   });
 
   refresh();
-  if (problem) return problem;
+  if ("problem" in result) return result.problem;
 }

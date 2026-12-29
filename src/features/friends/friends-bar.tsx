@@ -9,7 +9,7 @@ import { InviteLink } from "@/features/friends/invite-link";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 
 export function FriendsBar() {
-  const { friends, isOwner } = useTripPlan();
+  const { friends, isOwner, onlineIds } = useTripPlan();
   const [openDialog, setOpenDialog] = useState<"friends" | "invite">();
   const closeDialog = () => setOpenDialog(undefined);
 
@@ -20,7 +20,7 @@ export function FriendsBar() {
         onClick={() => setOpenDialog("friends")}
         className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full px-2 font-semibold hover:bg-white/40"
       >
-        <FriendAvatars friends={friends} />
+        <FriendAvatars friends={friends} onlineIds={onlineIds} />
         <span className="max-sm:sr-only">
           {friends.length === 1 ? "Only you" : `${friends.length} people`}
         </span>

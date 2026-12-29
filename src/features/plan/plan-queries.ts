@@ -40,6 +40,7 @@ export async function getTripPlan(tripId: string) {
     hasEndDate: trip.endDate !== null,
     days: listTripDays(trip),
     places: trip.places,
+    myId: member.userId,
     isOwner,
     canEdit: canEditTrip(member.role),
     friends: listFriends(trip.members, member.userId),

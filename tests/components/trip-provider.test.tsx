@@ -7,6 +7,7 @@ import { listTripDays } from "@/lib/trip-days";
 import { plan } from "./render-in-trip";
 
 jest.mock("@/features/places/place-actions", () => ({}));
+jest.mock("@/hooks/use-live-trip", () => ({ useLiveTrip: () => [] }));
 
 const noRoutes = Promise.resolve([]);
 
