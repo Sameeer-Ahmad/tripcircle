@@ -3,7 +3,7 @@ import type { DayRoute, TripPlan } from "@/features/plan/plan-queries";
 import type { PlaceMove } from "@/lib/place-order";
 
 type TripPlanValue = TripPlan & {
-  dayRoutes: Promise<DayRoute[]>;
+  dayRoutes: DayRoute[] | undefined;
   movePlace: (move: PlaceMove) => void;
 };
 

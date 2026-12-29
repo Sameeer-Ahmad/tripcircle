@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map } from "maplibre-gl";
-import { Suspense, useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { flyToPlace, showPlaces } from "@/features/map/map-camera";
 import { MountainsButton } from "@/features/map/mountains-button";
 import { NewPinPicker } from "@/features/map/new-pin-picker";
@@ -46,9 +46,7 @@ function MapContent({ map }: { map: Map }) {
   return (
     <>
       <PlacePins map={map} places={shownPlaces} />
-      <Suspense>
-        <RouteLines map={map} />
-      </Suspense>
+      <RouteLines map={map} />
       <MountainsButton map={map} />
       <NewPinPicker map={map} />
     </>

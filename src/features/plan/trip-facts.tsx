@@ -1,6 +1,5 @@
 "use client";
 
-import { Suspense, use } from "react";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { addUpDrives, formatDriveTime } from "@/lib/route-line";
 import { formatCount } from "@/lib/text";
@@ -16,17 +15,15 @@ export function TripFacts() {
     <p className="text-muted">
       {formatCount(days.length, "day")},{" "}
       {formatCount(plannedPlaces.length, "place")}
-      <Suspense>
-        <DriveFacts />
-      </Suspense>
+      <DriveFacts />
     </p>
   );
 }
 
 function DriveFacts() {
   const { dayRoutes } = useTripPlan();
-  const roads = use(dayRoutes).flatMap(({ road }) => road ?? []);
-  if (!roads.length) return null;
+  const roads = dayRoutes?.flatMap(({ road }) => road ?? []);
+  if (!roads?.length) return null;
 
   const { kilometres, minutes } = addUpDrives(roads);
   return `, ${kilometres} km, ${formatDriveTime(minutes)} of driving`;

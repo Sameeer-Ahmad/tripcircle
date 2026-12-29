@@ -1,7 +1,7 @@
 "use client";
 
 import type { GeoJSONSource, Map } from "maplibre-gl";
-import { use, useEffect } from "react";
+import { useEffect } from "react";
 import { firstLabelLayer } from "@/features/map/map-style";
 import type { DayRoute } from "@/features/plan/plan-queries";
 import { useTripPlan } from "@/hooks/use-trip-plan";
@@ -72,12 +72,11 @@ function addRouteLayers(map: Map) {
 export function RouteLines({ map }: { map: Map }) {
   const { dayRoutes } = useTripPlan();
   const { selectedDay } = useTripView();
-  const routes = use(dayRoutes);
 
   useEffect(() => {
     if (!map.getSource(sourceId)) addRouteLayers(map);
 
-    const shownRoutes = routes.filter(
+    const shownRoutes = (dayRoutes ?? []).filter(
       ({ dayNumber, stops }) =>
         stops.length > 0 &&
         (selectedDay === undefined || selectedDay === dayNumber),
@@ -86,7 +85,7 @@ export function RouteLines({ map }: { map: Map }) {
       type: "FeatureCollection",
       features: shownRoutes.map(toFeature),
     });
-  }, [map, routes, selectedDay]);
+  }, [map, dayRoutes, selectedDay]);
 
   return null;
 }

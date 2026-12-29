@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { LazyTripMap } from "@/features/map/lazy-trip-map";
 import { PlaceDialog } from "@/features/places/place-dialog";
 import { TripCover } from "@/features/plan/trip-cover";
+import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
 import { cn } from "@/lib/cn";
 
@@ -14,6 +15,7 @@ const screens = [
 ] as const;
 
 export function TripPanels({ children }: { children: ReactNode }) {
+  const { name } = useTripPlan();
   const { screen, setScreen } = useTripView();
 
   return (
@@ -35,18 +37,19 @@ export function TripPanels({ children }: { children: ReactNode }) {
           screen === "list" && "max-lg:hidden",
         )}
       >
+        <h1 className="sr-only lg:hidden">{name}</h1>
         <LazyTripMap />
       </div>
       <nav
         aria-label="List or map"
         className="mx-4 my-3 grid grid-cols-2 gap-1 rounded-full bg-white p-1.5 lg:hidden"
       >
-        {screens.map(({ name, label, icon: Icon }) => (
+        {screens.map(({ name: screenName, label, icon: Icon }) => (
           <button
-            key={name}
+            key={screenName}
             type="button"
-            aria-pressed={screen === name}
-            onClick={() => setScreen(name)}
+            aria-pressed={screen === screenName}
+            onClick={() => setScreen(screenName)}
             className="aria-pressed:bg-ink flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold aria-pressed:text-white"
           >
             <Icon className="size-5" aria-hidden />

@@ -29,12 +29,36 @@ test("a day without places has no road", () => {
   expect(getRouteStops(places, 2)).toEqual([]);
 });
 
-test("finds the drive to each place", () => {
-  const day = [{ id: "a" }, { id: "b" }];
+describe("the drive to a place", () => {
+  const hotel = { id: "hotel", dayNumber: 1, latitude: 1, longitude: 10 };
+  const fort = { id: "fort", dayNumber: 2, latitude: 2, longitude: 20 };
+  const beach = { id: "beach", dayNumber: 2, latitude: 3, longitude: 30 };
+  const market = { id: "market", dayNumber: 2, latitude: 4, longitude: 40 };
+  const route = {
+    stops: getRouteStops([hotel, fort, beach], 2),
+    road: { legs: ["hotel to fort", "fort to beach"] },
+  };
 
-  expect(getLegTo("a", day, ["a to b"])).toBeUndefined();
-  expect(getLegTo("b", day, ["a to b"])).toBe("a to b");
-  expect(getLegTo("a", day, ["hotel to a", "a to b"])).toBe("hotel to a");
+  test("starts at the place before it", () => {
+    const trip = [hotel, fort, beach];
+    expect(getLegTo(fort, trip, route)).toBe("hotel to fort");
+    expect(getLegTo(beach, trip, route)).toBe("fort to beach");
+  });
+
+  test("waits for the new road when a place is new or moved", () => {
+    const longerTrip = [hotel, fort, beach, market];
+    expect(getLegTo(beach, longerTrip, route)).toBe("fort to beach");
+    expect(getLegTo(market, longerTrip, route)).toBeUndefined();
+
+    const newOrder = [hotel, beach, fort];
+    expect(getLegTo(beach, newOrder, route)).toBeUndefined();
+    expect(getLegTo(fort, newOrder, route)).toBeUndefined();
+  });
+
+  test("is empty for the first place and without a road", () => {
+    expect(getLegTo(fort, [fort, beach], route)).toBeUndefined();
+    expect(getLegTo(fort, [fort], { stops: [], road: null })).toBeUndefined();
+  });
 });
 
 test("measures a distance on the map", () => {

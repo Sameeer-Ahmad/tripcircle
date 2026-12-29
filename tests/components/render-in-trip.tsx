@@ -12,7 +12,7 @@ const plan = {
   days: [],
   places: [],
   canEdit: true,
-  dayRoutes: Promise.resolve([]),
+  dayRoutes: [],
   movePlace: jest.fn(),
 };
 

@@ -22,12 +22,24 @@ export function getRouteStops(places: Stop[], dayNumber: number) {
   return stops.length > 1 ? stops.map(toPoint) : [];
 }
 
+type Place = Stop & { id: string };
+type Route<Leg> = { stops: Point[]; road: { legs: Leg[] } | null };
+
 export function getLegTo<Leg>(
-  placeId: string,
-  dayPlaces: { id: string }[],
-  legs: Leg[],
-): Leg | undefined {
-  const placesWithoutLeg = dayPlaces.length - legs.length;
-  const placeIndex = dayPlaces.findIndex(({ id }) => id === placeId);
-  return legs[placeIndex - placesWithoutLeg];
+  { id, dayNumber }: { id: string; dayNumber: number },
+  places: Place[],
+  { stops, road }: Route<Leg>,
+) {
+  const dayPlaces = places.filter((place) => place.dayNumber === dayNumber);
+  const currentStops = getRouteStops(places, dayNumber);
+  const stopsBefore = currentStops.length - dayPlaces.length;
+  const stopIndex =
+    dayPlaces.findIndex((place) => place.id === id) + stopsBefore;
+  const start = String(currentStops[stopIndex - 1]);
+  const end = String(currentStops[stopIndex]);
+
+  return road?.legs.find(
+    (_leg, index) =>
+      String(stops[index]) === start && String(stops[index + 1]) === end,
+  );
 }

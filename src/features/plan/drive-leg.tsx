@@ -1,10 +1,8 @@
 "use client";
 
 import { Car } from "lucide-react";
-import { Suspense, use } from "react";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { cn } from "@/lib/cn";
-import { getPlacesOfDay } from "@/lib/place-order";
 import { formatDrive } from "@/lib/route-line";
 import { getLegTo } from "@/lib/route-stops";
 
@@ -13,23 +11,12 @@ type DriveLegProps = {
   className?: string;
 };
 
-export function DriveLeg(props: DriveLegProps) {
-  return (
-    <Suspense>
-      <DriveToPlace {...props} />
-    </Suspense>
-  );
-}
-
-function DriveToPlace({ place, className }: DriveLegProps) {
+export function DriveLeg({ place, className }: DriveLegProps) {
   const { places, dayRoutes } = useTripPlan();
-  const { dayNumber } = place;
-  const route = use(dayRoutes).find((route) => route.dayNumber === dayNumber);
-  const leg = getLegTo(
-    place.id,
-    getPlacesOfDay(places, dayNumber),
-    route?.road?.legs ?? [],
+  const route = dayRoutes?.find(
+    ({ dayNumber }) => dayNumber === place.dayNumber,
   );
+  const leg = route && getLegTo(place, places, route);
   if (!leg) return null;
 
   return (

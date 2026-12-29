@@ -3,6 +3,7 @@
 import { useOptimistic, useState, type ReactNode } from "react";
 import { movePlace } from "@/features/places/place-actions";
 import type { DayRoute, Place, TripPlan } from "@/features/plan/plan-queries";
+import { useDayRoutes } from "@/hooks/use-day-routes";
 import { useSave } from "@/hooks/use-save";
 import { TripPlanContext } from "@/hooks/use-trip-plan";
 import { TripViewContext, type OpenPlaceForm } from "@/hooks/use-trip-view";
@@ -14,8 +15,13 @@ type TripProviderProps = {
   children: ReactNode;
 };
 
-export function TripProvider({ plan, dayRoutes, children }: TripProviderProps) {
+export function TripProvider({
+  plan,
+  dayRoutes: newRoutes,
+  children,
+}: TripProviderProps) {
   const { save } = useSave();
+  const dayRoutes = useDayRoutes(newRoutes);
   const [places, showMove] = useOptimistic<Place[], PlaceMove>(
     plan.places,
     applyMove,
