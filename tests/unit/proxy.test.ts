@@ -47,6 +47,11 @@ test("lets people with a login open their trips", async () => {
   expect(goesTo).toBeUndefined();
 });
 
+test("an invite link opens with and without a login", async () => {
+  expect((await open("/join/abc-1")).goesTo).toBeUndefined();
+  expect((await open("/join/abc-1", { email })).goesTo).toBeUndefined();
+});
+
 test("the browser never keeps a redirect", async () => {
   expect((await open("/trips")).keep).toBe("no-store");
   expect((await open("/login", { email })).keep).toBe("no-store");

@@ -1,3 +1,4 @@
+import { listFriends } from "@/features/friends/friend-list";
 import { getMember } from "@/features/trips/trip-access";
 import type { Prisma } from "@/generated/prisma/client";
 import { formatDates, getToday } from "@/lib/dates";
@@ -11,6 +12,8 @@ import { getCover, getDaysToGo } from "@/lib/trips";
 
 const planParts = {
   days: true,
+  invites: true,
+  members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
   places: {
     omit: { createdAt: true, tripId: true, addedBy: true },
     orderBy: [{ dayNumber: "asc" }, { position: "asc" }],
@@ -26,6 +29,7 @@ export async function getTripPlan(tripId: string) {
     include: planParts,
   });
   if (!trip) return null;
+  const isOwner = member.role === "OWNER";
 
   return {
     id: trip.id,
@@ -36,7 +40,10 @@ export async function getTripPlan(tripId: string) {
     hasEndDate: trip.endDate !== null,
     days: listTripDays(trip),
     places: trip.places,
+    isOwner,
     canEdit: canEditTrip(member.role),
+    friends: listFriends(trip.members, member.userId),
+    invites: isOwner ? trip.invites : [],
   };
 }
 

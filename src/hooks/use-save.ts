@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { connectionProblem } from "@/lib/text";
@@ -30,7 +31,10 @@ export function useSave() {
     { onSaved, onProblem = showProblem }: SaveOptions = {},
   ) {
     startTransition(async () => {
-      const problem = await change().catch(() => connectionProblem);
+      const problem = await change().catch((error) => {
+        unstable_rethrow(error);
+        return connectionProblem;
+      });
       if (!problem) onSaved?.();
       else if (isOnScreen.current) onProblem(problem);
       else showProblem(problem);

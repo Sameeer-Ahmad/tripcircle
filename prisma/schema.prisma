@@ -21,6 +21,7 @@ model Trip {
   dayCount  Int          @default(1)
   createdAt DateTime     @default(now())
   members   TripMember[]
+  invites   Invite[]
   days      TripDay[]
   places    Place[]
 }
@@ -43,6 +44,15 @@ model TripMember {
 
   @@id([tripId, userId])
   @@index([userId])
+}
+
+model Invite {
+  token  String @id @default(uuid()) @db.Uuid
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId String @db.Uuid
+  role   Role
+
+  @@unique([tripId, role])
 }
 
 model TripDay {

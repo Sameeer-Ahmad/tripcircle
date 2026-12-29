@@ -1,5 +1,7 @@
-import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { act, render, renderHook, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { getRedirectError } from "next/dist/client/components/redirect";
+import { Component, type ReactNode } from "react";
 import { useSave } from "@/hooks/use-save";
 import { ToastContext } from "@/hooks/use-toast";
 
@@ -37,4 +39,31 @@ test("a message shows the problem when the form is already closed", async () => 
 
   expect(showToast).toHaveBeenCalledWith({ message: problem, isError: true });
   expect(onProblem).not.toHaveBeenCalled();
+});
+
+class LoginRedirect extends Component<{ children: ReactNode }> {
+  state = { error: undefined };
+  static getDerivedStateFromError = (error: unknown) => ({ error });
+  render = () => (this.state.error ? "Login page" : this.props.children);
+}
+
+function SaveButton() {
+  const { save } = useSave();
+  const toLogin = getRedirectError("/login", "push");
+  return <button onClick={() => save(() => Promise.reject(toLogin))} />;
+}
+
+test("no problem is shown when the login has ended", async () => {
+  jest.spyOn(console, "error").mockImplementation();
+  render(
+    <App>
+      <LoginRedirect>
+        <SaveButton />
+      </LoginRedirect>
+    </App>,
+  );
+  await userEvent.click(screen.getByRole("button"));
+
+  expect(screen.getByText("Login page")).toBeVisible();
+  expect(showToast).not.toHaveBeenCalled();
 });
