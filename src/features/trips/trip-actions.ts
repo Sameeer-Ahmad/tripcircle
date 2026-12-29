@@ -46,7 +46,9 @@ export async function deleteTrip(tripId: string) {
 
   return changeTrip(tripId, async (tx) => {
     const { name } = await tx.trip.delete({ where: { id: tripId } });
-    await deleteTripFiles(tripId);
-    return { news: `deleted ${name}` };
+    return {
+      news: `deleted ${name}`,
+      afterwards: () => deleteTripFiles(tripId),
+    };
   });
 }

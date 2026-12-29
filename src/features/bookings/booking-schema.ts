@@ -28,7 +28,7 @@ export const bookingSchema = z.object({
         .url({ protocol: /^https?$/, message: "Check the link." })
         .or(z.literal("")),
     ),
-  paper: z.string().nullable(),
+  paper: z.string().nullish(),
 });
 
 export type BookingDetails = z.input<typeof bookingSchema>;

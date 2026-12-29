@@ -57,6 +57,20 @@ export async function deleteFiles(bucket: Bucket, paths: string[]) {
   if (error) throw error;
 }
 
+export async function deleteUnusedFiles() {
+  const papers = await db.$queryRaw<{ name: string }[]>`
+    SELECT name FROM storage.objects
+    WHERE bucket_id = 'papers'
+      AND created_at < now() - INTERVAL '1 day'
+      AND NOT EXISTS (SELECT 1 FROM "Booking" WHERE paper = name)
+    LIMIT ${maxListedFiles}
+  `;
+  await deleteFiles(
+    "papers",
+    papers.map(({ name }) => name),
+  );
+}
+
 export async function deleteTripFiles(tripId: string) {
   await deleteFiles("papers", await listFiles("papers", tripId));
 }

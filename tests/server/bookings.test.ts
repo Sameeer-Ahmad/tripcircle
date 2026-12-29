@@ -16,6 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   addPeople,
   addTrip,
+  finishAfterwards,
   hotel,
   logIn,
   people,
@@ -26,6 +27,7 @@ import {
 } from "./sample-trip";
 
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
+jest.mock("next/server", () => ({ after: jest.fn() }));
 jest.mock("@/features/auth/session");
 
 const pdf = { type: "application/pdf", size: 1000 };
@@ -50,6 +52,13 @@ async function uploadPaper(tripId = trip.id) {
     .uploadToSignedUrl(upload.path, upload.token, file);
   if (error) throw error;
   return upload.path;
+}
+
+async function makeOld(paper: string) {
+  await db.$executeRaw`
+    UPDATE storage.objects SET created_at = now() - INTERVAL '2 days'
+    WHERE name = ${paper}
+  `;
 }
 
 async function findNewBooking() {
@@ -116,16 +125,51 @@ test("a new paper replaces the old one, and a deleted booking takes it along", a
   const newPaper = await uploadPaper();
   const details = { ...hotel, title: "Train", paper: newPaper };
   await updateBooking(trip.id, id, details);
+  await finishAfterwards();
   expect(await listFiles("papers", trip.id)).toEqual([newPaper]);
 
   await deleteBooking(trip.id, id);
+  expect(await listFiles("papers", trip.id)).toEqual([newPaper]);
+  await finishAfterwards();
   expect(await listFiles("papers", trip.id)).toEqual([]);
+});
+
+test("a form that was open for long doesn't touch a friend's new paper", async () => {
+  const train = { ...hotel, title: "Train" };
+  await addBooking(trip.id, { ...train, paper: null });
+  const id = await findNewBooking();
+  const paper = await uploadPaper();
+  await updateBooking(trip.id, id, { ...train, paper });
+
+  const newNote = { ...train, note: "Coach B2" };
+  expect(await updateBooking(trip.id, id, newNote)).toBeUndefined();
+  await finishAfterwards();
+  expect(await findPaper(id)).toBe(paper);
+  expect(await listFiles("papers", trip.id)).toEqual([paper]);
+
+  await updateBooking(trip.id, id, { ...train, paper: null });
+  await finishAfterwards();
+  expect(await findPaper(id)).toBeNull();
+  expect(await listFiles("papers", trip.id)).toEqual([]);
+});
+
+test("a file that no booking uses is deleted after a day", async () => {
+  const usedPaper = await uploadPaper();
+  await addBooking(trip.id, { ...hotel, paper: usedPaper });
+  const unusedPaper = await uploadPaper();
+  await makeOld(usedPaper);
+  await makeOld(unusedPaper);
+
+  const newPaper = await uploadPaper();
+  const papers = await listFiles("papers", trip.id);
+  expect(papers.toSorted()).toEqual([usedPaper, newPaper].toSorted());
 });
 
 test("a deleted trip takes its papers along", async () => {
   await uploadPaper();
   logIn("owner");
   await deleteTrip(trip.id);
+  await finishAfterwards();
   expect(await listFiles("papers", trip.id)).toEqual([]);
 });
 
@@ -187,17 +231,34 @@ test("takes no file that is too big or of a wrong kind", async () => {
 });
 
 test("a trip has room for 20 papers", async () => {
-  await Promise.all(
-    Array.from({ length: maxPapersPerTrip }, () => uploadPaper()),
-  );
-  expect(await startPaperUpload(trip.id, pdf)).toEqual({
-    problem: tooManyPapers,
+  await db.booking.createMany({
+    data: Array.from({ length: maxPapersPerTrip - 1 }, () => ({
+      ...hotel,
+      paper: "ticket.pdf",
+      tripId: trip.id,
+      addedById: people.owner,
+    })),
   });
+  const paper = await uploadPaper();
+  const train = { ...hotel, title: "Train" };
+  expect(await addBooking(trip.id, { ...train, paper })).toBe(tooManyPapers);
+
+  await addBooking(trip.id, train);
+  const id = await findNewBooking();
+  expect(await updateBooking(trip.id, id, { ...train, paper })).toBe(
+    tooManyPapers,
+  );
+  const [{ id: hotelId }] = trip.bookings;
+  expect(
+    await updateBooking(trip.id, hotelId, { ...hotel, paper }),
+  ).toBeUndefined();
 });
 
 test("takes no new files when the space is used up", async () => {
   const usedSpace = jest.spyOn(db, "$queryRaw");
-  usedSpace.mockResolvedValue([{ megabytes: 900 }]);
+  usedSpace
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ megabytes: 900 }]);
   expect(await startPaperUpload(trip.id, pdf)).toEqual({
     problem: noSpaceLeft,
   });

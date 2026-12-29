@@ -35,7 +35,9 @@ export function BookingForm({ booking, onClose }: BookingFormProps) {
   const { id: tripId } = useTripPlan();
   const { isSaving, save } = useSave();
   const [details, setDetails] = useState<BookingDetails>(() =>
-    booking ? { ...booking, kind: booking.kind as BookingKind } : emptyBooking,
+    booking
+      ? { ...booking, kind: booking.kind as BookingKind, paper: undefined }
+      : emptyBooking,
   );
   const [file, setFile] = useState<File>();
   const [problem, setProblem] = useState("");
@@ -52,7 +54,7 @@ export function BookingForm({ booking, onClose }: BookingFormProps) {
         note: formatFileSize(file.size),
         removeLabel: "Remove this file",
       };
-    if (details.paper)
+    if (booking?.paper && details.paper === undefined)
       return {
         name: "Your paper is saved",
         note: "Choose another one to replace it",

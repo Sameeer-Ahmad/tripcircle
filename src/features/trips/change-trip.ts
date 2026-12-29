@@ -1,4 +1,5 @@
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { getUserId } from "@/features/auth/session";
 import { tellFriends } from "@/features/live/tell-friends";
 import type { Prisma } from "@/generated/prisma/client";
@@ -6,7 +7,8 @@ import { db } from "@/lib/db";
 
 export type Transaction = Prisma.TransactionClient;
 
-type ChangeResult = { problem: string } | { news: string };
+type ChangeResult =
+  { problem: string } | { news: string; afterwards?: () => Promise<void> };
 
 export async function lockTrip(tx: Transaction, tripId: string) {
   const [trip] = await tx.$queryRaw<{ dayCount: number }[]>`
@@ -33,4 +35,5 @@ export async function changeTrip(
 
   refresh();
   if ("problem" in result) return result.problem;
+  if (result.afterwards) after(result.afterwards);
 }
