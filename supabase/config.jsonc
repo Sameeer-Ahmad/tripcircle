@@ -1,0 +1,42 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "tripcircle",
+  "api": { "enabled": false, "port": 54321 },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "seed": { "enabled": false },
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3200",
+    "additional_redirect_urls": ["http://localhost:3200/**"],
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    "password_requirements": "letters_digits",
+    "email": {
+      "enabled": true,
+      "enable_confirmations": false,
+      "require_current_password": true,
+      "max_frequency": "1s",
+      "template": {
+        "recovery": {
+          "subject": "Choose a new TripCircle password",
+          "content_path": "./supabase/templates/reset-password.html",
+        },
+      },
+    },
+    "rate_limit": {
+      "sign_in_sign_ups": 1000,
+      "email_sent": 1000,
+    },
+  },
+  "realtime": { "enabled": true },
+  "storage": { "enabled": true, "image_transformation": { "enabled": false } },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+}
