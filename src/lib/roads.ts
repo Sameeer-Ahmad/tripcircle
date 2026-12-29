@@ -12,7 +12,7 @@ type RouteResponse = {
 };
 
 async function findRoads(stops: Point[]): Promise<Road[] | null> {
-  "use cache";
+  "use cache: remote";
   cacheLife("days");
 
   const response = await callGeoapify("/routing", {

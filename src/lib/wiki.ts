@@ -28,6 +28,11 @@ const longestAnswerMs = 5000;
 const longestPauseInSeconds = 30;
 const tooManyRequests = 429;
 
+function getAppName() {
+  const address = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return address ? `TripCircle/1.0 (https://${address})` : "trip-planner/1.0";
+}
+
 export async function askWiki(
   site: WikiSite,
   options: Record<string, string>,
@@ -40,7 +45,7 @@ export async function askWiki(
     ...options,
   });
   const response = await fetch(`https://${site}/w/api.php?${query}`, {
-    headers: { "User-Agent": "trip-planner/1.0" },
+    headers: { "User-Agent": getAppName() },
     signal: AbortSignal.timeout(longestAnswerMs),
   });
   if (response.status === tooManyRequests && triesLeft > 0) {

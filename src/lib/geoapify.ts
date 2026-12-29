@@ -54,7 +54,7 @@ export async function searchPlaces(
   text: string,
   near: string,
 ): Promise<FoundPlace[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife("days");
 
   const [suggestions, matches] = await Promise.all([

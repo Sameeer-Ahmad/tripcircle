@@ -10,7 +10,18 @@ import { WhoSeesIt } from "@/features/privacy/who-sees-it";
 export const metadata: Metadata = { title: "Privacy | TripCircle" };
 
 const services = [
-  { name: "Supabase", job: "Keeps your login, trips, photos and papers." },
+  {
+    name: "Supabase",
+    job: "Keeps your login, trips, photos and papers. It can see your internet address.",
+  },
+  {
+    name: "Vercel",
+    job: "Sends you the pages and saves your changes. It can see your internet address. It keeps the places you search for and the roads of a day for up to a week, without your name.",
+  },
+  {
+    name: "Gmail",
+    job: "Sends the email when you forget your password, so it gets your email address.",
+  },
   {
     name: "Geoapify",
     job: "Finds places and roads. It gets the words you search for and the stops of a day, but not your name.",
@@ -43,7 +54,7 @@ export default function PrivacyPage() {
             <h2 className="font-heading text-4xl leading-none font-extrabold md:text-6xl">
               Who helps us
             </h2>
-            <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
               {services.map(({ name, job }) => (
                 <div key={name} className="border-ink border-t-2 pt-4">
                   <dt className="font-heading text-2xl font-bold">{name}</dt>

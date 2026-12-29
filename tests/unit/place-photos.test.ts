@@ -124,3 +124,15 @@ test("the cover is the first good photo of a planned day", () => {
 test("a trip without photos gets one of our covers", () => {
   expect(getCover(trip)).toBe("/photos/covers/valley.jpg");
 });
+
+test("tells Wikipedia the address of the live app", async () => {
+  process.env.VERCEL_PROJECT_PRODUCTION_URL = "tripcircle.example";
+  answerWith([], []);
+  await findPlacePhoto(beach);
+  delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+  const { headers } = askWeb.mock.calls[0][1];
+  expect(headers["User-Agent"]).toBe(
+    "TripCircle/1.0 (https://tripcircle.example)",
+  );
+});
