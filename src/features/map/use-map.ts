@@ -4,7 +4,7 @@ import { mapStyle } from "@/features/map/map-style";
 
 const middleOfIndia: [number, number] = [79, 22];
 
-function createMap(container: HTMLElement) {
+function createMap(container: HTMLElement, isInsidePage: boolean) {
   try {
     return new Map({
       container,
@@ -12,6 +12,7 @@ function createMap(container: HTMLElement) {
       center: middleOfIndia,
       zoom: 4,
       maxPitch: 75,
+      cooperativeGestures: isInsidePage,
       attributionControl: {
         compact: true,
         customAttribution:
@@ -23,7 +24,9 @@ function createMap(container: HTMLElement) {
   }
 }
 
-export function useMap() {
+type MapOptions = { isInsidePage: boolean };
+
+export function useMap({ isInsidePage }: MapOptions) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Map>();
   const [hasProblem, setHasProblem] = useState(false);
@@ -31,7 +34,7 @@ export function useMap() {
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const newMap = createMap(containerRef.current);
+    const newMap = createMap(containerRef.current, isInsidePage);
     if (!newMap) return setHasProblem(true);
 
     newMap.addControl(new NavigationControl(), "top-right");
@@ -41,7 +44,7 @@ export function useMap() {
       setMap(undefined);
       newMap.remove();
     };
-  }, []);
+  }, [isInsidePage]);
 
   return { containerRef, map, hasProblem };
 }

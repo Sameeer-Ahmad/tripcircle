@@ -14,7 +14,7 @@ export async function TripList() {
       <EmptyState
         icon={Luggage}
         title="No trips yet"
-        description="Press “New trip” and give your first trip a name."
+        description="Press “New trip” and give your first trip a name, or copy one of the trips below."
       />
     );
 

@@ -108,7 +108,7 @@ test("no answer is different from no photo", async () => {
   await expect(findPlacePhoto(beach)).rejects.toThrow("no internet");
 });
 
-const trip = { id: "1a", places: [] };
+const trip = { id: "1a", cover: null, places: [] };
 const fort = { dayNumber: 1, kind: "sight", photo: { url: "/fort.jpg" } };
 
 test("the cover is the first good photo of a planned day", () => {
@@ -116,6 +116,9 @@ test("the cover is the first good photo of a planned day", () => {
   const hotel = { ...fort, kind: "stay", photo: { url: "/hotel.jpg" } };
   const places = [idea, hotel, fort];
   expect(getCover({ ...trip, places })).toBe("/fort.jpg");
+  expect(getCover({ ...trip, places, cover: "beach" })).toBe(
+    "/photos/covers/beach.jpg",
+  );
 });
 
 test("a trip without photos gets one of our covers", () => {

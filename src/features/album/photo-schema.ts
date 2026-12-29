@@ -15,7 +15,7 @@ export const newPhotoSchema = z.object({
 export type NewPhoto = z.infer<typeof newPhotoSchema>;
 
 export const photoChangesSchema = z
-  .object({ ...photoSpot, dayNumber: z.int().min(0) })
+  .object({ ...photoSpot, dayNumber: z.int().min(0), isPublic: z.boolean() })
   .partial();
 
 export type PhotoChanges = z.infer<typeof photoChangesSchema>;

@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { TripForm } from "@/features/trips/trip-form";
 
@@ -18,6 +19,15 @@ export function NewTripTile() {
         >
           Start a new trip
         </button>
+        <p>
+          or copy one from{" "}
+          <Link
+            href="/explore"
+            className="relative z-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+          >
+            Explore
+          </Link>
+        </p>
       </div>
       {isOpen && <TripForm onClose={() => setIsOpen(false)} />}
     </>

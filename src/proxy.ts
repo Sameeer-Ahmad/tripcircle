@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { addNextPath, getNextPath } from "@/features/auth/next-path";
 
 const loginPaths = ["/login", "/signup"];
-const invitePath = "/join";
+const openPaths = ["/join", "/api/photos"];
 
 function sendWithoutLogin(request: NextRequest) {
   const headers = new Headers(request.headers);
@@ -47,7 +47,8 @@ export async function proxy(request: NextRequest) {
   if (loginPaths.includes(pathname))
     return isLoggedIn ? goTo(getNextPath(searchParams.get("next"))) : response;
 
-  if (!isLoggedIn && !pathname.startsWith(invitePath)) {
+  const isOpen = openPaths.some((path) => pathname.startsWith(path));
+  if (!isLoggedIn && !isOpen) {
     if (request.headers.has("next-action")) return sendWithoutLogin(request);
     return goTo(addNextPath("/login", getNextPath(pathname)));
   }

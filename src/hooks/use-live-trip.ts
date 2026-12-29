@@ -10,6 +10,8 @@ export function useLiveTrip(tripId: string, myId: string) {
   const [onlineIds, setOnlineIds] = useState<string[]>([]);
 
   useEffect(() => {
+    if (!myId) return;
+
     let isClosed = false;
     const supabase = createClient();
     const channel = supabase.channel(getTripTopic(tripId), {

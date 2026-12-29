@@ -2,11 +2,12 @@
 
 import { PhotoStub } from "@/components/ui/photo-stub";
 import { TripFacts } from "@/features/plan/trip-facts";
+import { ShareButton } from "@/features/public-trips/share-button";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { formatCountdown } from "@/lib/trips";
 
 export function TripCover() {
-  const { name, dates, daysToGo, cover } = useTripPlan();
+  const { name, dates, daysToGo, cover, isOwner } = useTripPlan();
 
   return (
     <header className="ticket-down sm:ticket flex flex-col rounded-3xl bg-white [--tear:7.5rem] sm:flex-row sm:[--tear:14rem]">
@@ -15,7 +16,9 @@ export function TripCover() {
         sizes="(min-width: 640px) 400px, 100vw"
         priority
         className="h-30 sm:h-auto sm:w-56"
-      />
+      >
+        {isOwner && <ShareButton />}
+      </PhotoStub>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4 sm:min-h-44 sm:p-6">
         <h1 className="font-heading text-4xl leading-[0.95] font-extrabold wrap-anywhere">
           {name}

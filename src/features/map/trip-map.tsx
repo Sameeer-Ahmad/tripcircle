@@ -17,8 +17,10 @@ import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
 import { isOnMap } from "@/lib/photos";
 
-export default function TripMap() {
-  const { containerRef, map, hasProblem } = useMap();
+type TripMapProps = { isInsidePage?: boolean };
+
+export default function TripMap({ isInsidePage = false }: TripMapProps) {
+  const { containerRef, map, hasProblem } = useMap({ isInsidePage });
   if (hasProblem) return <MapProblem />;
 
   return (

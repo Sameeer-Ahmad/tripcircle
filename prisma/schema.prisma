@@ -16,9 +16,13 @@ enum Role {
 model Trip {
   id        String       @id @default(uuid()) @db.Uuid
   name      String
+  about     String?
   startDate DateTime?    @db.Date
   endDate   DateTime?    @db.Date
   dayCount  Int          @default(1)
+  cover String?
+  isPublic Boolean @default(false)
+  isInExplore Boolean @default(false)
   createdAt DateTime     @default(now())
   members   TripMember[]
   invites   Invite[]
@@ -188,6 +192,7 @@ model Photo {
   takenAt   DateTime?
   latitude  Float?
   longitude Float?
+  isPublic Boolean @default(false)
   addedBy   Person    @relation(fields: [addedById], references: [id], onDelete: Cascade)
   addedById String    @db.Uuid
   createdAt DateTime  @default(now())

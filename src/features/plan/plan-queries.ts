@@ -10,22 +10,8 @@ import { getRouteStops } from "@/lib/route-stops";
 import { listTripDays } from "@/lib/trip-days";
 import { getCover, getDaysToGo } from "@/lib/trips";
 
-const photoParts = {
-  select: {
-    id: true,
-    dayNumber: true,
-    latitude: true,
-    longitude: true,
-    addedBy: { select: { name: true } },
-  },
-  orderBy: [{ dayNumber: "asc" }, { takenAt: "asc" }, { createdAt: "asc" }],
-} satisfies Prisma.Trip$photosArgs;
-
-const planParts = {
+export const planParts = {
   days: true,
-  invites: true,
-  photos: photoParts,
-  members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
   places: {
     include: { photo: true },
     omit: {
@@ -39,26 +25,52 @@ const planParts = {
   },
 } satisfies Prisma.TripInclude;
 
+const photoParts = {
+  select: {
+    id: true,
+    dayNumber: true,
+    latitude: true,
+    longitude: true,
+    isPublic: true,
+    addedBy: { select: { name: true } },
+  },
+  orderBy: [{ dayNumber: "asc" }, { takenAt: "asc" }, { createdAt: "asc" }],
+} satisfies Prisma.Trip$photosArgs;
+
+export type TripWithPlan = Prisma.TripGetPayload<{ include: typeof planParts }>;
+
+export function toPlan(trip: TripWithPlan) {
+  return {
+    id: trip.id,
+    name: trip.name,
+    cover: getCover(trip),
+    dates: formatDates(trip.startDate, trip.endDate),
+    hasEndDate: trip.endDate !== null,
+    isPublic: trip.isPublic,
+    days: listTripDays(trip),
+    places: trip.places,
+  };
+}
+
 export async function getTripPlan(tripId: string) {
   const member = await getMember(tripId);
   if (!member) return null;
 
   const trip = await db.trip.findUnique({
     where: { id: tripId },
-    include: planParts,
+    include: {
+      ...planParts,
+      invites: true,
+      photos: photoParts,
+      members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
+    },
   });
   if (!trip) return null;
   const isOwner = member.role === "OWNER";
 
   return {
-    id: trip.id,
-    name: trip.name,
-    cover: getCover(trip),
-    dates: formatDates(trip.startDate, trip.endDate),
+    ...toPlan(trip),
     daysToGo: getDaysToGo(trip, getToday()),
-    hasEndDate: trip.endDate !== null,
-    days: listTripDays(trip),
-    places: trip.places,
     photos: trip.photos,
     myId: member.userId,
     isOwner,

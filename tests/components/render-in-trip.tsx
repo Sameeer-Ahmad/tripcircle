@@ -26,6 +26,7 @@ export const plan = {
   dates: "No dates yet",
   daysToGo: undefined,
   hasEndDate: false,
+  isPublic: false,
   days: [],
   places: [],
   myId: asha.id,

@@ -1,10 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { z } from "zod";
 import { getUserId } from "@/features/auth/session";
 import { clearExtraDays } from "@/features/plan/extra-days";
-import { changeTrip } from "@/features/trips/change-trip";
 import { saveNewTrip } from "@/features/trips/new-trip";
+import { changeTrip } from "@/features/trips/change-trip";
 import { getOwnerProblem } from "@/features/trips/trip-access";
 import { tripSchema, type TripDetails } from "@/features/trips/trip-schema";
 import { deleteTripFiles } from "@/lib/files";
@@ -49,6 +50,19 @@ export async function deleteTrip(tripId: string) {
     return {
       news: `deleted ${name}`,
       afterwards: () => deleteTripFiles(tripId),
+    };
+  });
+}
+
+export async function setTripPublic(tripId: string, isPublic: boolean) {
+  const notAllowed = await getOwnerProblem(tripId);
+  if (notAllowed) return notAllowed;
+  const data = { isPublic: z.boolean().parse(isPublic) };
+
+  return changeTrip(tripId, async (tx) => {
+    await tx.trip.update({ where: { id: tripId }, data });
+    return {
+      news: isPublic ? "made the trip public" : "made the trip private",
     };
   });
 }

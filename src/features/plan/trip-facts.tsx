@@ -2,8 +2,8 @@
 
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { formatDriveTotal } from "@/lib/route-line";
-import { formatCount } from "@/lib/text";
 import { ideasDay } from "@/lib/trip-days";
+import { getTripSummary } from "@/lib/trips";
 
 export function TripFacts() {
   const { days, places } = useTripPlan();
@@ -13,8 +13,7 @@ export function TripFacts() {
 
   return (
     <p className="text-muted">
-      {formatCount(days.length, "day")},{" "}
-      {formatCount(plannedPlaces.length, "place")}
+      {getTripSummary(days.length, plannedPlaces.length)}
       <DriveFacts />
     </p>
   );
