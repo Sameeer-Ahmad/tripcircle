@@ -52,9 +52,7 @@ export function PollOption({ poll, option, share }: PollOptionProps) {
       >
         {isMyVote && <Check className="size-4" strokeWidth={3} aria-hidden />}
       </span>
-      {place && (
-        <PlacePicture kind={place.kind} className="h-14 w-18 rounded-lg" />
-      )}
+      {place && <PlacePicture place={place} className="h-14 w-18 rounded-lg" />}
       <span className="min-w-0 flex-1">
         <span className="font-heading block text-lg leading-tight font-bold wrap-anywhere">
           {text}

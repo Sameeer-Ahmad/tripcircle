@@ -76,7 +76,7 @@ export function PlacePin({ map, place, labelSide }: PlacePinProps) {
             isSelected && "bg-sun",
           )}
         >
-          <PlacePicture kind={place.kind} className="size-9 rounded-lg" />
+          <PlacePicture place={place} className="size-9 rounded-lg" />
           <span className="truncate">{name}</span>
         </span>
       </button>

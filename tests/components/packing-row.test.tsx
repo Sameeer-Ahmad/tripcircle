@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { tickPackingItem } from "@/features/packing/packing-actions";
 import { PackingRow } from "@/features/packing/packing-row";
@@ -38,5 +38,5 @@ test("takes the tick away again when saving fails", async () => {
     message: "That wasn't saved. Check your internet and try again.",
     isError: true,
   });
-  expect(screen.getByRole("checkbox")).not.toBeChecked();
+  await waitFor(() => expect(screen.getByRole("checkbox")).not.toBeChecked());
 });

@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-type Bucket = "papers";
+type Bucket = "papers" | "photos";
 
 const maxListedFiles = 1000;
 const secondsToOpen = 60;
@@ -36,18 +36,29 @@ export async function createUploadToken(bucket: Bucket, path: string) {
   return data.token;
 }
 
-export async function sendFile(bucket: Bucket, path: string | null) {
+export async function sendFile(
+  bucket: Bucket,
+  path: string | null,
+  secondsToKeep = 0,
+) {
   if (!path) return new Response("You can't open this file.", { status: 404 });
 
   const { data, error } = await openBucket(bucket).createSignedUrl(
     path,
-    secondsToOpen,
+    secondsToKeep + secondsToOpen,
   );
   if (error) throw error;
 
+  const cacheControl = secondsToKeep
+    ? `private, max-age=${secondsToKeep}`
+    : "no-store";
   return new Response(null, {
     status: 302,
-    headers: { Location: data.signedUrl, "Cache-Control": "no-store" },
+    headers: {
+      Location: data.signedUrl,
+      "Cache-Control": cacheControl,
+      Vary: "Cookie",
+    },
   });
 }
 
@@ -58,19 +69,23 @@ export async function deleteFiles(bucket: Bucket, paths: string[]) {
 }
 
 export async function deleteUnusedFiles() {
-  const papers = await db.$queryRaw<{ name: string }[]>`
-    SELECT name FROM storage.objects
-    WHERE bucket_id = 'papers'
-      AND created_at < now() - INTERVAL '1 day'
-      AND NOT EXISTS (SELECT 1 FROM "Booking" WHERE paper = name)
+  const files = await db.$queryRaw<{ bucket: Bucket; path: string }[]>`
+    SELECT file.bucket_id AS bucket, file.name AS path
+    FROM storage.objects AS file
+    WHERE file.bucket_id IN ('papers', 'photos')
+      AND file.created_at < now() - INTERVAL '1 day'
+      AND NOT EXISTS (SELECT 1 FROM "Booking" WHERE paper = file.name)
+      AND NOT EXISTS (SELECT 1 FROM "Photo" WHERE path = file.name)
     LIMIT ${maxListedFiles}
   `;
-  await deleteFiles(
-    "papers",
-    papers.map(({ name }) => name),
-  );
+  for (const bucket of ["papers", "photos"] as const)
+    await deleteFiles(
+      bucket,
+      files.filter((file) => file.bucket === bucket).map(({ path }) => path),
+    );
 }
 
 export async function deleteTripFiles(tripId: string) {
   await deleteFiles("papers", await listFiles("papers", tripId));
+  await deleteFiles("photos", await listFiles("photos", tripId));
 }

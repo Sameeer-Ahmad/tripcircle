@@ -43,6 +43,7 @@ const everything = {
   },
   bookings: { orderBy: { id: "asc" } },
   packing: { include: { ticks: true }, orderBy: { id: "asc" } },
+  photos: { orderBy: { id: "asc" } },
 } satisfies Prisma.TripInclude;
 
 export const hotel = {
@@ -92,6 +93,9 @@ export function addTrip() {
         },
       },
       packing: { create: { text: "Speaker" } },
+      photos: {
+        create: { path: "photo.jpg", dayNumber: 0, addedById: people.owner },
+      },
       polls: {
         create: {
           question: "Which beach?",
@@ -119,4 +123,11 @@ export async function finishAfterwards() {
   const tasks = jest.mocked(after).mock.calls.map(([task]) => task);
   jest.mocked(after).mockClear();
   for (const task of tasks) if (typeof task === "function") await task();
+}
+
+export async function makeOld(path: string) {
+  await db.$executeRaw`
+    UPDATE storage.objects SET created_at = now() - INTERVAL '2 days'
+    WHERE name = ${path}
+  `;
 }

@@ -2,17 +2,21 @@
 
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
+import { getPhotoDayName } from "@/lib/photos";
 import { getPlacesOfDay } from "@/lib/place-order";
 import { getDayColor, getDayName, ideasDay } from "@/lib/trip-days";
 
 const allDaysColor = "#16191d";
 
-export function DayFilter() {
+type DayFilterProps = { items?: { id: string; dayNumber: number }[] };
+
+export function DayFilter({ items }: DayFilterProps) {
   const { days, places, canEdit } = useTripPlan();
   const { selectedDay, selectDay } = useTripView();
-  const hasIdeas = getPlacesOfDay(places, ideasDay).length > 0;
+  const hasOthers = getPlacesOfDay(items ?? places, ideasDay).length > 0;
+  const getName = items ? getPhotoDayName : getDayName;
   const dayNumbers = days.map(({ dayNumber }) => dayNumber);
-  if (hasIdeas || canEdit) dayNumbers.push(ideasDay);
+  if (hasOthers || (canEdit && !items)) dayNumbers.push(ideasDay);
 
   return (
     <div role="group" aria-label="Which day?" className="flex flex-wrap gap-2">
@@ -34,7 +38,7 @@ export function DayFilter() {
             }}
             className="min-h-11 cursor-pointer rounded-full border-2 px-3.5 text-sm font-semibold"
           >
-            {isAllDays ? "All days" : getDayName(dayNumber)}
+            {isAllDays ? "All days" : getName(dayNumber)}
           </button>
         );
       })}

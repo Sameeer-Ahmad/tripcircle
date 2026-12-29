@@ -20,12 +20,24 @@ function DayPicker() {
   );
 }
 
-function makeTrip(dayCount: number) {
+function SpotButtons() {
+  const { dayForNewPin, setDayForNewPin, photoForSpot, setPhotoForSpot } =
+    useTripView();
+  return (
+    <>
+      <button onClick={() => setDayForNewPin(1)}>New place</button>
+      <button onClick={() => setPhotoForSpot("photo-1")}>Photo</button>
+      <p>{`Day ${dayForNewPin}, photo ${photoForSpot}`}</p>
+    </>
+  );
+}
+
+function makeTrip(dayCount: number, content = <DayPicker />) {
   const days = listTripDays({ startDate: null, dayCount, days: [] });
   return (
     <ToastContext value={jest.fn()}>
       <TripProvider plan={{ ...plan, days }} dayRoutes={noRoutes}>
-        <DayPicker />
+        {content}
       </TripProvider>
     </ToastContext>
   );
@@ -40,4 +52,15 @@ test("a removed day doesn't come back as the chosen day", async () => {
   expect(screen.getByText("All days")).toBeVisible();
   rerender(makeTrip(3));
   expect(screen.getByText("All days")).toBeVisible();
+});
+
+test("a tap on the map is for a new place or for a photo, never for both", async () => {
+  render(makeTrip(3, <SpotButtons />));
+
+  await userEvent.click(screen.getByText("Photo"));
+  await userEvent.click(screen.getByText("New place"));
+  expect(screen.getByText("Day 1, photo undefined")).toBeVisible();
+
+  await userEvent.click(screen.getByText("Photo"));
+  expect(screen.getByText("Day undefined, photo photo-1")).toBeVisible();
 });

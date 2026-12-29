@@ -4,7 +4,7 @@ import { listFriends } from "@/features/friends/friend-list";
 import { formatDates } from "@/lib/dates";
 import { db } from "@/lib/db";
 import type { FriendRole } from "@/lib/roles";
-import { getCover } from "@/lib/trips";
+import { coverPlaces, getCover } from "@/lib/trips";
 
 export async function findInvite(token: string) {
   if (!z.uuid().safeParse(token).success) return null;
@@ -15,6 +15,7 @@ export async function findInvite(token: string) {
       trip: {
         include: {
           members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
+          places: coverPlaces,
         },
       },
     },

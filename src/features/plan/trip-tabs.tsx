@@ -9,6 +9,7 @@ const tabs = [
   { label: "Votes", segment: "votes", path: "/votes" },
   { label: "Bookings", segment: "bookings", path: "/bookings" },
   { label: "Packing", segment: "packing", path: "/packing" },
+  { label: "Album", segment: "album", path: "/album" },
 ];
 
 export function TripTabs() {

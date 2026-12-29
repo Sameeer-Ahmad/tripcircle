@@ -21,6 +21,7 @@ const place = {
   longitude: 73.75,
   time: "",
   note: "",
+  photo: null,
 };
 
 test("a pin is called what people see on it: the day, then the place", () => {

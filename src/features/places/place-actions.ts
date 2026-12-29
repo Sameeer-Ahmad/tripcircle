@@ -1,7 +1,9 @@
 "use server";
 
+import { after } from "next/server";
 import { z } from "zod";
 import { getUserId } from "@/features/auth/session";
+import { addMissingPhotos } from "@/features/places/add-missing-photos";
 import {
   maxPlacesPerTrip,
   placeChangesSchema,
@@ -36,7 +38,7 @@ export async function addPlace(tripId: string, details: PlaceDetails) {
   const { name, dayNumber } = place.data;
   const addedBy = await getUserId();
 
-  return changeTrip(tripId, async (tx, dayCount) => {
+  const problem = await changeTrip(tripId, async (tx, dayCount) => {
     if (dayNumber > dayCount) return { problem: dayIsGone };
     const placeCount = await tx.place.count({ where: { tripId } });
     if (placeCount >= maxPlacesPerTrip)
@@ -48,6 +50,9 @@ export async function addPlace(tripId: string, details: PlaceDetails) {
     });
     return { news: `added ${name} to ${getDayName(dayNumber)}` };
   });
+
+  if (!problem) after(() => addMissingPhotos(tripId));
+  return problem;
 }
 
 export async function updatePlace(
