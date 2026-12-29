@@ -10,6 +10,7 @@ import { NewPasswordField } from "@/features/auth/new-password-field";
 import { PasswordField } from "@/features/auth/password-field";
 import { createAccount, logIn } from "@/features/auth/sign-in";
 import { maxPersonNameLength } from "@/features/friends/person-name";
+import { useFocusWrongField } from "@/hooks/use-focus-wrong-field";
 import { useSave, type SaveResult } from "@/hooks/use-save";
 import { openFreshPage } from "@/lib/open-fresh-page";
 
@@ -25,6 +26,7 @@ type Problems = {
 export function AccountForm({ isNew, nextPath }: AccountFormProps) {
   const { isSaving, save } = useSave();
   const [problems, setProblems] = useState<Problems>({});
+  const formRef = useFocusWrongField(problems);
 
   function send<Details>(
     details: z.ZodSafeParseResult<Details>,
@@ -50,7 +52,13 @@ export function AccountForm({ isNew, nextPath }: AccountFormProps) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="grid gap-5">
+    <form
+      ref={formRef}
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+      className="grid gap-5"
+    >
       {problems.form && <FormMessage>{problems.form}</FormMessage>}
       {isNew && (
         <TextField

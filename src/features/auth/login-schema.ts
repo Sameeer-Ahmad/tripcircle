@@ -5,7 +5,7 @@ import {
 } from "@/features/auth/password-strength";
 import { personNameSchema } from "@/features/friends/person-name";
 
-const maxPasswordLength = 72;
+const maxPasswordBytes = 72;
 
 export const emailSchema = z
   .string()
@@ -18,7 +18,10 @@ const savedPasswordSchema = z.string().min(1, "Type your password.");
 export const newPasswordSchema = z
   .string()
   .min(1, "Type a password.")
-  .max(maxPasswordLength, "Use a shorter password.")
+  .refine(
+    (password) => new Blob([password]).size <= maxPasswordBytes,
+    "Use a shorter password.",
+  )
   .refine((password) => getPasswordStrength(password) !== "Weak", weakPassword);
 
 export const loginSchema = z.object({

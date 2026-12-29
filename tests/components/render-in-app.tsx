@@ -4,6 +4,8 @@ import { ToastContext } from "@/hooks/use-toast";
 
 export function renderInApp(content: ReactNode) {
   const showToast = jest.fn();
-  render(<ToastContext value={showToast}>{content}</ToastContext>);
-  return { showToast };
+  const { container } = render(
+    <ToastContext value={showToast}>{content}</ToastContext>,
+  );
+  return { container, showToast };
 }

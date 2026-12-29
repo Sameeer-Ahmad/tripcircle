@@ -1,6 +1,4 @@
-function focusWhenShown(element: HTMLElement | null) {
-  element?.focus();
-}
+import { focusWhenShown } from "@/lib/focus-when-shown";
 
 export function FormMessage({ children }: { children: string }) {
   return (

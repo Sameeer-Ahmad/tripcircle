@@ -27,6 +27,7 @@ test.each([
   ["asha", "goa trip 2027", "Type a correct email address."],
   ["asha@example.com", "", "Type a password."],
   ["asha@example.com", "a".repeat(73), "Use a shorter password."],
+  ["asha@example.com", "é1".repeat(25), "Use a shorter password."],
   ["asha@example.com", "12345678", weakPassword],
   ["asha@example.com", "goa trip 2027", undefined],
 ])("account for %s with password %s", (email, password, problem) => {

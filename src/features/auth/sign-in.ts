@@ -40,16 +40,19 @@ export async function sendPasswordLink(email: string) {
   if (error) return getLoginProblem(error);
 }
 
-export async function saveNewPassword(linkToken: string, password: string) {
-  const { auth } = createClient();
-  const { data, error: linkError } = await auth.verifyOtp({
+export async function openPasswordLink(linkToken: string) {
+  const { error } = await createClient().auth.verifyOtp({
     type: "recovery",
     token_hash: linkToken,
   });
-  if (linkError) return getLoginProblem(linkError);
+  if (error) return getLoginProblem(error);
+}
 
+export async function saveNewPassword(password: string) {
+  const { auth } = createClient();
   const { error } = await auth.updateUser({ password });
   if (error && error.code !== "same_password") return getLoginProblem(error);
 
-  return logIn({ email: data.user?.email ?? "", password });
+  const { data } = await auth.getSession();
+  return logIn({ email: data.session?.user.email ?? "", password });
 }

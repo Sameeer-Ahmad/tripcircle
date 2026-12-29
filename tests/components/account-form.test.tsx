@@ -57,7 +57,13 @@ test("doesn't create an account without a name or a good password", async () => 
 
   expect(screen.getByText("Type your name first.")).toBeVisible();
   expect(screen.getByText(weakPassword)).toBeVisible();
+  expect(screen.getByLabelText("Your name")).toHaveFocus();
   expect(createAccount).not.toHaveBeenCalled();
+});
+
+test("never puts a password into the address of the page", () => {
+  const { container } = renderInApp(<AccountForm nextPath="/trips" />);
+  expect(container.querySelector("form")).toHaveAttribute("method", "post");
 });
 
 test("shows how strong a new password is", async () => {
