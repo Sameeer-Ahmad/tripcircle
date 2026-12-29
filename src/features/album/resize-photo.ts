@@ -9,9 +9,10 @@ export async function resizePhoto(file: File) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(picture.width * scale);
   canvas.height = Math.round(picture.height * scale);
-  canvas
-    .getContext("2d")
-    ?.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  const drawing = canvas.getContext("2d")!;
+  drawing.fillStyle = "white";
+  drawing.fillRect(0, 0, canvas.width, canvas.height);
+  drawing.drawImage(picture, 0, 0, canvas.width, canvas.height);
   picture.close();
 
   return new Promise<Blob | null>((resolve) =>

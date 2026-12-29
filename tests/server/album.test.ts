@@ -80,6 +80,7 @@ test("everyone in the trip can open a photo, strangers can't", async () => {
   const { headers } = await sendFile("photos", await findPhotoPath(id));
   const file = await fetch(headers.get("location")!);
   expect(await file.text()).toBe(content);
+  expect(headers.get("vary")).toBe("Cookie");
   expect(path).toContain(trip.id);
 
   logIn("stranger");

@@ -100,6 +100,25 @@ test("searches again later if Wikipedia didn't answer", async () => {
   expect(await countPhotos(id)).toBe(1);
 });
 
+test("only one search runs in a trip, and it takes new places along", async () => {
+  const { id } = await addTrip();
+  let isFirst = true;
+  jest.mocked(findPlacePhoto).mockImplementation(async () => {
+    if (isFirst) {
+      isFirst = false;
+      await addMissingPhotos(id);
+      expect(findPlacePhoto).toHaveBeenCalledTimes(1);
+      logIn("owner");
+      await addPlace(id, fort);
+    }
+    return photo;
+  });
+
+  await addMissingPhotos(id);
+  expect(findPlacePhoto).toHaveBeenCalledTimes(2);
+  expect(await countPhotos(id)).toBe(2);
+});
+
 test("doesn't ask again about a place without a photo", async () => {
   jest.mocked(findPlacePhoto).mockResolvedValue(null);
   const { id } = await addTrip();

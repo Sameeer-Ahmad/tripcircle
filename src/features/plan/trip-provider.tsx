@@ -32,9 +32,8 @@ export function TripProvider({
   const [selectedDay, selectDay] = useState<number>();
   const [selectedPlace, setSelectedPlace] = useState<{ id: string }>();
   const [placeForm, setPlaceForm] = useState<OpenPlaceForm>();
-  const [dayForNewPin, setDayForNewPin] = useState<number>();
+  const [spotFor, setSpotFor] = useState<{ day?: number; photo?: string }>({});
   const [openPhotoId, openPhoto] = useState<string>();
-  const [photoForSpot, setPhotoForSpot] = useState<string>();
 
   if (selectedDay !== undefined && selectedDay > plan.days.length)
     selectDay(undefined);
@@ -60,12 +59,12 @@ export function TripProvider({
           selectPlace: ({ id }) => setSelectedPlace({ id }),
           placeForm,
           setPlaceForm,
-          dayForNewPin,
-          setDayForNewPin,
+          dayForNewPin: spotFor.day,
+          setDayForNewPin: (day) => setSpotFor({ day }),
           openPhotoId,
           openPhoto,
-          photoForSpot,
-          setPhotoForSpot,
+          photoForSpot: spotFor.photo,
+          setPhotoForSpot: (photo) => setSpotFor({ photo }),
         }}
       >
         {children}

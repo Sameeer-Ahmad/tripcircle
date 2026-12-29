@@ -6,7 +6,7 @@ import { sendFile } from "@/lib/files";
 
 type PhotoContext = RouteContext<"/api/photos/[photoId]">;
 
-const secondsToKeep = 3600;
+const secondsToKeep = 5 * 60;
 
 export async function GET(_request: NextRequest, { params }: PhotoContext) {
   await getUserId();

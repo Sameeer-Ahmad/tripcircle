@@ -6,17 +6,27 @@ import { findPlacePhoto } from "@/lib/place-photos";
 const pauseInMs = 2 * 60 * 1000;
 
 export async function addMissingPhotos(tripId: string) {
-  const places = await db.place.findMany({
-    where: { tripId, photoUrl: null, nextPhotoSearch: { lte: new Date() } },
-    orderBy: { createdAt: "desc" },
+  const placesInSearch = await db.place.count({
+    where: { tripId, photoUrl: null, nextPhotoSearch: { gt: new Date() } },
   });
+  if (placesInSearch > 0) return;
 
   try {
-    for (const place of places)
+    let place = await findNextPlace(tripId);
+    while (place) {
       if (await reserveSearch(place)) await addPhoto(place);
+      place = await findNextPlace(tripId);
+    }
   } catch (error) {
     console.warn("Photo search stopped, it goes on later.", error);
   }
+}
+
+function findNextPlace(tripId: string) {
+  return db.place.findFirst({
+    where: { tripId, photoUrl: null, nextPhotoSearch: { lte: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
 }
 
 async function reserveSearch({ id }: Place) {

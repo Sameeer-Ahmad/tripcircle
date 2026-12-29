@@ -54,7 +54,11 @@ export async function sendFile(
     : "no-store";
   return new Response(null, {
     status: 302,
-    headers: { Location: data.signedUrl, "Cache-Control": cacheControl },
+    headers: {
+      Location: data.signedUrl,
+      "Cache-Control": cacheControl,
+      Vary: "Cookie",
+    },
   });
 }
 

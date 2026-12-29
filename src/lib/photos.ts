@@ -1,6 +1,8 @@
 import { countDays, toDateInput } from "@/lib/dates";
 import { getDayName } from "@/lib/trip-days";
 
+const oldestPhotoYear = 1900;
+
 export const noDay = 0;
 export const maxPhotosPerTrip = 100;
 export const photoTypes = "image/jpeg,image/png,image/webp";
@@ -8,12 +10,19 @@ export const photoTypes = "image/jpeg,image/png,image/webp";
 export function readTakenAt(cameraDate = "") {
   const [day, time] = cameraDate.split(" ");
   const takenAt = new Date(`${day.replaceAll(":", "-")}T${time}Z`);
-  return Number.isNaN(takenAt.getTime()) ? null : takenAt.toISOString();
+  const isRealDate = takenAt.getUTCFullYear() >= oldestPhotoYear;
+  return isRealDate ? takenAt.toISOString() : null;
 }
 
 export function readSpot(latitude?: number, longitude?: number) {
-  if (!latitude || !longitude) return { latitude: null, longitude: null };
-  return { latitude, longitude };
+  const isOnEarth =
+    latitude &&
+    longitude &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180;
+  return isOnEarth
+    ? { latitude, longitude }
+    : { latitude: null, longitude: null };
 }
 
 type TripDates = { startDate: Date | null; dayCount: number };
