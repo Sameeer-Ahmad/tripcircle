@@ -33,6 +33,7 @@ export async function removePeople() {
 
 const everything = {
   members: { orderBy: { userId: "asc" } },
+  invites: { orderBy: { role: "asc" } },
   days: { orderBy: { dayNumber: "asc" } },
   places: { orderBy: [{ dayNumber: "asc" }, { position: "asc" }] },
 } satisfies Prisma.TripInclude;
@@ -64,6 +65,7 @@ export function addTrip() {
           { userId: people.viewer, role: "VIEWER" },
         ],
       },
+      invites: { create: [{ role: "HELPER" }, { role: "VIEWER" }] },
       places: {
         create: { ...bagaBeach, position: 0, addedBy: people.owner },
       },

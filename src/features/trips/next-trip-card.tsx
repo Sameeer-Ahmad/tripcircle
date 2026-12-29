@@ -1,7 +1,9 @@
 import { PhotoStub } from "@/components/ui/photo-stub";
+import { TripPeople } from "@/features/friends/trip-people";
 import { TripMenu } from "@/features/trips/trip-menu";
 import { TripName } from "@/features/trips/trip-name";
 import type { TripCardInfo } from "@/features/trips/trip-queries";
+import { roleNames } from "@/lib/roles";
 
 export function NextTripCard({ trip }: { trip: TripCardInfo }) {
   return (
@@ -16,7 +18,7 @@ export function NextTripCard({ trip }: { trip: TripCardInfo }) {
         <div>
           <div className="flex min-h-11 items-center justify-between gap-3">
             <p className="text-action font-bold">Your next trip</p>
-            <TripMenu trip={trip} />
+            {trip.role === "OWNER" && <TripMenu trip={trip} />}
           </div>
           <TripName trip={trip} className="text-4xl sm:text-5xl xl:text-6xl" />
         </div>
@@ -24,7 +26,9 @@ export function NextTripCard({ trip }: { trip: TripCardInfo }) {
           <Fact label="Leave" value={trip.leaves} />
           <Fact label="Days" value={trip.dayCount} />
           <Fact label="Places" value={trip.placeCount} />
+          <Fact label="You are" value={roleNames[trip.role]} />
         </dl>
+        <TripPeople friends={trip.friends} />
       </div>
       <DaysToGo daysToGo={trip.daysToGo} />
     </article>

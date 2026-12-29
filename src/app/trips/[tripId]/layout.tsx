@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FriendsBar } from "@/features/friends/friends-bar";
 import { getDayRoutes, getTripPlan } from "@/features/plan/plan-queries";
 import { TripPanels } from "@/features/plan/trip-panels";
 import { TripProvider } from "@/features/plan/trip-provider";
@@ -28,7 +29,9 @@ async function Trip({ params, children }: TripLayoutProps) {
 
   return (
     <TripProvider key={plan.id} plan={plan} dayRoutes={getDayRoutes(plan)}>
-      <SiteHeader href="/trips" isWide />
+      <SiteHeader href="/trips" isWide>
+        <FriendsBar />
+      </SiteHeader>
       <TripPanels>{children}</TripPanels>
     </TripProvider>
   );

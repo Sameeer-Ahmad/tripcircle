@@ -1,6 +1,7 @@
 import { addMe } from "@/features/auth/add-me";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { friendRoleNames } from "@/lib/roles";
 import { maxTripsPerPerson } from "@/lib/trips";
 
 export async function saveNewTrip(
@@ -23,6 +24,7 @@ export async function saveNewTrip(
       data: {
         ...trip,
         members: { create: { userId, role: "OWNER" } },
+        invites: { create: friendRoleNames.map((role) => ({ role })) },
       },
     });
   });

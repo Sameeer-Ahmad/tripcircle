@@ -2,6 +2,7 @@ import { addDays, countDays } from "@/lib/dates";
 
 export const maxTripDays = 30;
 export const maxTripsPerPerson = 20;
+export const maxPeoplePerTrip = 20;
 
 type TripDates = { startDate: Date | null; endDate: Date | null };
 type TripLength = TripDates & { dayCount: number };

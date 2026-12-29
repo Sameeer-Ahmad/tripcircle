@@ -1,3 +1,5 @@
+import { changeRole, removeFriend } from "@/features/friends/friend-actions";
+import { replaceInvite } from "@/features/friends/invite-actions";
 import {
   addPlace,
   deletePlace,
@@ -15,6 +17,7 @@ import {
   addTrip,
   bagaBeach,
   logIn,
+  people,
   readTrip,
   removePeople,
   removeTrips,
@@ -46,6 +49,9 @@ const changesForPlanners: Record<string, Change> = {
 const changesForTheOwner: Record<string, Change> = {
   updateTrip: ({ id }) => updateTrip(id, dates),
   deleteTrip: ({ id }) => deleteTrip(id),
+  changeRole: ({ id }) => changeRole(id, people.helper, "VIEWER"),
+  removeFriend: ({ id }) => removeFriend(id, people.viewer),
+  replaceInvite: ({ id }) => replaceInvite(id, "HELPER"),
 };
 
 let trip: SampleTrip;
