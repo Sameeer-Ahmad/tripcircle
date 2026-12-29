@@ -1,7 +1,7 @@
 "use client";
 
 import { useTripPlan } from "@/hooks/use-trip-plan";
-import { addUpDrives, formatDriveTime } from "@/lib/route-line";
+import { formatDriveTotal } from "@/lib/route-line";
 import { formatCount } from "@/lib/text";
 import { ideasDay } from "@/lib/trip-days";
 
@@ -22,9 +22,8 @@ export function TripFacts() {
 
 function DriveFacts() {
   const { dayRoutes } = useTripPlan();
-  const roads = dayRoutes?.flatMap(({ road }) => road ?? []);
-  if (!roads?.length) return null;
+  const roads = dayRoutes?.flatMap(({ roads }) => roads ?? [null]);
+  if (!roads?.some(Boolean)) return null;
 
-  const { kilometres, minutes } = addUpDrives(roads);
-  return `, ${kilometres} km, ${formatDriveTime(minutes)} of driving`;
+  return `, ${formatDriveTotal(roads)} of driving`;
 }

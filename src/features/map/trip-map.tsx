@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map } from "maplibre-gl";
 import { useEffect, useEffectEvent } from "react";
 import { flyToPlace, showPlaces } from "@/features/map/map-camera";
+import { MapProblem } from "@/features/map/map-problem";
 import { MountainsButton } from "@/features/map/mountains-button";
 import { NewPinPicker } from "@/features/map/new-pin-picker";
 import { PlacePins } from "@/features/map/place-pins";
@@ -13,7 +14,8 @@ import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
 
 export default function TripMap() {
-  const { containerRef, map } = useMap();
+  const { containerRef, map, hasProblem } = useMap();
+  if (hasProblem) return <MapProblem />;
 
   return (
     <section aria-label="Trip map" className="bg-panel relative h-full">
@@ -25,7 +27,7 @@ export default function TripMap() {
 
 function MapContent({ map }: { map: Map }) {
   const { places } = useTripPlan();
-  const { screen, selectedDay, selectedPlaceId } = useTripView();
+  const { screen, selectedDay, selectedPlace } = useTripView();
 
   const shownPlaces = places.filter(
     ({ dayNumber }) => selectedDay === undefined || selectedDay === dayNumber,
@@ -36,12 +38,12 @@ function MapContent({ map }: { map: Map }) {
     showPlaces(map, shownPlaces);
   });
   const showSelectedPlace = useEffectEvent(() => {
-    const place = shownPlaces.find(({ id }) => id === selectedPlaceId);
+    const place = shownPlaces.find(({ id }) => id === selectedPlace?.id);
     if (place) flyToPlace(map, place);
   });
 
   useEffect(() => showDay(), [screen, selectedDay, places.length]);
-  useEffect(() => showSelectedPlace(), [screen, selectedPlaceId]);
+  useEffect(() => showSelectedPlace(), [screen, selectedPlace]);
 
   return (
     <>

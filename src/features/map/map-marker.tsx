@@ -36,7 +36,7 @@ export function MapMarker({
   const { latitude, longitude } = spot;
 
   const handleDragEnd = useEffectEvent((marker: Marker) => {
-    const { lat, lng } = marker.getLngLat();
+    const { lat, lng } = marker.getLngLat().wrap();
     onDragEnd?.({ latitude: lat, longitude: lng });
   });
 

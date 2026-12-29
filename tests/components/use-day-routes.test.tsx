@@ -2,8 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import type { DayRoute } from "@/features/plan/plan-queries";
 import { useDayRoutes } from "@/hooks/use-day-routes";
 
-const oldRoutes: DayRoute[] = [{ dayNumber: 1, stops: [], road: null }];
-const newRoutes: DayRoute[] = [{ dayNumber: 2, stops: [], road: null }];
+const oldRoutes: DayRoute[] = [{ dayNumber: 1, stops: [], roads: [] }];
+const newRoutes: DayRoute[] = [{ dayNumber: 2, stops: [], roads: [] }];
 
 test("keeps the old roads until the new ones are there", async () => {
   const slow = Promise.withResolvers<DayRoute[]>();

@@ -4,15 +4,10 @@ import { mapStyle } from "@/features/map/map-style";
 
 const middleOfIndia: [number, number] = [79, 22];
 
-export function useMap() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<Map>();
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const newMap = new Map({
-      container: containerRef.current,
+function createMap(container: HTMLElement) {
+  try {
+    return new Map({
+      container,
       style: mapStyle,
       center: middleOfIndia,
       zoom: 4,
@@ -23,8 +18,24 @@ export function useMap() {
           '<a href="https://www.geoapify.com/">Powered by Geoapify</a>',
       },
     });
+  } catch {
+    return undefined;
+  }
+}
+
+export function useMap() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<Map>();
+  const [hasProblem, setHasProblem] = useState(false);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const newMap = createMap(containerRef.current);
+    if (!newMap) return setHasProblem(true);
+
     newMap.addControl(new NavigationControl(), "top-right");
-    newMap.once("load", () => setMap(newMap));
+    newMap.once("style.load", () => setMap(newMap));
 
     return () => {
       setMap(undefined);
@@ -32,5 +43,5 @@ export function useMap() {
     };
   }, []);
 
-  return { containerRef, map };
+  return { containerRef, map, hasProblem };
 }

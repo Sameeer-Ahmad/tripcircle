@@ -10,15 +10,18 @@ import { getDayColor } from "@/lib/trip-days";
 
 const sourceId = "routes";
 
-function toFeature({ dayNumber, stops, road }: DayRoute) {
-  return {
-    type: "Feature" as const,
-    properties: { isRoad: road !== null, color: getDayColor(dayNumber) },
-    geometry: {
-      type: "LineString" as const,
-      coordinates: road ? road.line : stops,
-    },
-  };
+function toFeatures({ dayNumber, stops, roads }: DayRoute) {
+  return stops.slice(1).map((stop, index) => {
+    const road = roads?.[index];
+    return {
+      type: "Feature" as const,
+      properties: { isRoad: !!road, color: getDayColor(dayNumber) },
+      geometry: {
+        type: "LineString" as const,
+        coordinates: road?.line ?? [stops[index], stop],
+      },
+    };
+  });
 }
 
 function addRouteLayers(map: Map) {
@@ -77,13 +80,11 @@ export function RouteLines({ map }: { map: Map }) {
     if (!map.getSource(sourceId)) addRouteLayers(map);
 
     const shownRoutes = (dayRoutes ?? []).filter(
-      ({ dayNumber, stops }) =>
-        stops.length > 0 &&
-        (selectedDay === undefined || selectedDay === dayNumber),
+      ({ dayNumber }) => selectedDay === undefined || selectedDay === dayNumber,
     );
     map.getSource<GeoJSONSource>(sourceId)?.setData({
       type: "FeatureCollection",
-      features: shownRoutes.map(toFeature),
+      features: shownRoutes.flatMap(toFeatures),
     });
   }, [map, dayRoutes, selectedDay]);
 

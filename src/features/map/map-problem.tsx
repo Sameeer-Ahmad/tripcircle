@@ -5,7 +5,7 @@ export function MapProblem() {
         The map didn&apos;t load
       </p>
       <p className="text-muted mt-1">
-        Check your internet and open this page again.
+        Check your internet and open this page again, or try another browser.
       </p>
     </div>
   );

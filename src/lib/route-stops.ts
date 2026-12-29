@@ -23,12 +23,12 @@ export function getRouteStops(places: Stop[], dayNumber: number) {
 }
 
 type Place = Stop & { id: string };
-type Route<Leg> = { stops: Point[]; road: { legs: Leg[] } | null };
+type Route<Road> = { stops: Point[]; roads?: Road[] };
 
-export function getLegTo<Leg>(
+export function getRoadTo<Road>(
   { id, dayNumber }: { id: string; dayNumber: number },
   places: Place[],
-  { stops, road }: Route<Leg>,
+  { stops, roads }: Route<Road>,
 ) {
   const dayPlaces = places.filter((place) => place.dayNumber === dayNumber);
   const currentStops = getRouteStops(places, dayNumber);
@@ -38,8 +38,8 @@ export function getLegTo<Leg>(
   const start = String(currentStops[stopIndex - 1]);
   const end = String(currentStops[stopIndex]);
 
-  return road?.legs.find(
-    (_leg, index) =>
+  return roads?.find(
+    (_road, index) =>
       String(stops[index]) === start && String(stops[index + 1]) === end,
   );
 }

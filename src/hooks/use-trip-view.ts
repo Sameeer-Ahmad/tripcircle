@@ -14,8 +14,8 @@ type TripView = {
   setScreen: (screen: "list" | "map") => void;
   selectedDay: number | undefined;
   selectDay: (dayNumber: number | undefined) => void;
-  selectedPlaceId: string | undefined;
-  selectPlace: (placeId: string | undefined) => void;
+  selectedPlace: { id: string } | undefined;
+  selectPlace: (place: { id: string }) => void;
   placeForm: OpenPlaceForm | undefined;
   setPlaceForm: (form: OpenPlaceForm | undefined) => void;
   dayForNewPin: number | undefined;

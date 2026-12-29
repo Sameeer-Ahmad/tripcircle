@@ -1,12 +1,13 @@
 import { groupNearbyPins } from "@/lib/pin-groups";
 import {
   formatDrive,
+  formatDriveTotal,
   formatDriveTime,
   getDistanceInKm,
   simplifyLine,
   type Point,
 } from "@/lib/route-line";
-import { getLegTo, getRouteStops } from "@/lib/route-stops";
+import { getRoadTo, getRouteStops } from "@/lib/route-stops";
 
 const delhi: Point = [77.2295, 28.6129];
 const murthal: Point = [77.0895, 29.0396];
@@ -36,28 +37,28 @@ describe("the drive to a place", () => {
   const market = { id: "market", dayNumber: 2, latitude: 4, longitude: 40 };
   const route = {
     stops: getRouteStops([hotel, fort, beach], 2),
-    road: { legs: ["hotel to fort", "fort to beach"] },
+    roads: ["hotel to fort", "fort to beach"],
   };
 
   test("starts at the place before it", () => {
     const trip = [hotel, fort, beach];
-    expect(getLegTo(fort, trip, route)).toBe("hotel to fort");
-    expect(getLegTo(beach, trip, route)).toBe("fort to beach");
+    expect(getRoadTo(fort, trip, route)).toBe("hotel to fort");
+    expect(getRoadTo(beach, trip, route)).toBe("fort to beach");
   });
 
   test("waits for the new road when a place is new or moved", () => {
     const longerTrip = [hotel, fort, beach, market];
-    expect(getLegTo(beach, longerTrip, route)).toBe("fort to beach");
-    expect(getLegTo(market, longerTrip, route)).toBeUndefined();
+    expect(getRoadTo(beach, longerTrip, route)).toBe("fort to beach");
+    expect(getRoadTo(market, longerTrip, route)).toBeUndefined();
 
     const newOrder = [hotel, beach, fort];
-    expect(getLegTo(beach, newOrder, route)).toBeUndefined();
-    expect(getLegTo(fort, newOrder, route)).toBeUndefined();
+    expect(getRoadTo(beach, newOrder, route)).toBeUndefined();
+    expect(getRoadTo(fort, newOrder, route)).toBeUndefined();
   });
 
   test("is empty for the first place and without a road", () => {
-    expect(getLegTo(fort, [fort, beach], route)).toBeUndefined();
-    expect(getLegTo(fort, [fort], { stops: [], road: null })).toBeUndefined();
+    expect(getRoadTo(fort, [fort, beach], route)).toBeUndefined();
+    expect(getRoadTo(fort, [fort], { stops: [] })).toBeUndefined();
   });
 });
 
@@ -73,17 +74,21 @@ test("shows how long a drive is", () => {
   );
 });
 
-test("a very long line gets fewer points, but the same ends", () => {
-  const line = Array.from({ length: 50000 }, (_, index): Point => [
-    77 + index / 50000,
-    28,
-  ]);
-  const lastPoint = line[line.length - 1];
-  const simpleLine = simplifyLine(line, getDistanceInKm(line[0], lastPoint));
+test("a total says when a road is missing", () => {
+  const drive = { kilometres: 1.4, minutes: 3.4 };
+  expect(formatDriveTotal([drive, drive])).toBe("3 km, 7 min");
+  expect(formatDriveTotal([drive, null])).toBe("at least 1 km, 3 min");
+});
 
-  expect(simpleLine.length).toBeLessThan(25000);
-  expect(simpleLine[0]).toBe(line[0]);
-  expect(simpleLine.at(-1)).toBe(lastPoint);
+test("a line keeps its corners and loses the points between them", () => {
+  const corner: Point = [77.5, 28];
+  const line: Point[] = [[77, 28], [77.2, 28.00001], corner, [77.5, 28.5]];
+  expect(simplifyLine(line)).toEqual([line[0], corner, line[3]]);
+});
+
+test("a line with one place only stays as it is", () => {
+  expect(simplifyLine([delhi])).toEqual([delhi]);
+  expect(simplifyLine([delhi, delhi])).toEqual([delhi, delhi]);
 });
 
 test("puts pins that are close to each other in one group", () => {

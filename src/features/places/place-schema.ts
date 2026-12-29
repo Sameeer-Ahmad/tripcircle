@@ -23,4 +23,10 @@ export const placeSchema = spotSchema.extend({
   note: z.string().trim().max(maxNoteLength, "Use a shorter note."),
 });
 
+export const placeChangesSchema = placeSchema.omit({
+  latitude: true,
+  longitude: true,
+});
+
 export type PlaceDetails = z.input<typeof placeSchema>;
+export type PlaceChanges = z.input<typeof placeChangesSchema>;

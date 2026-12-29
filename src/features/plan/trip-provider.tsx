@@ -27,13 +27,13 @@ export function TripProvider({
     applyMove,
   );
   const [screen, setScreen] = useState<"list" | "map">("list");
-  const [chosenDay, selectDay] = useState<number>();
-  const [selectedPlaceId, selectPlace] = useState<string>();
+  const [selectedDay, selectDay] = useState<number>();
+  const [selectedPlace, setSelectedPlace] = useState<{ id: string }>();
   const [placeForm, setPlaceForm] = useState<OpenPlaceForm>();
   const [dayForNewPin, setDayForNewPin] = useState<number>();
 
-  const isDayGone = chosenDay !== undefined && chosenDay > plan.days.length;
-  const selectedDay = isDayGone ? undefined : chosenDay;
+  if (selectedDay !== undefined && selectedDay > plan.days.length)
+    selectDay(undefined);
 
   function handleMove(move: PlaceMove) {
     save(() => {
@@ -52,8 +52,8 @@ export function TripProvider({
           setScreen,
           selectedDay,
           selectDay,
-          selectedPlaceId,
-          selectPlace,
+          selectedPlace,
+          selectPlace: ({ id }) => setSelectedPlace({ id }),
           placeForm,
           setPlaceForm,
           dayForNewPin,

@@ -4,8 +4,10 @@ import { z } from "zod";
 import { getUserId } from "@/features/auth/session";
 import {
   maxPlacesPerTrip,
+  placeChangesSchema,
   placeSchema,
   spotSchema,
+  type PlaceChanges,
   type PlaceDetails,
 } from "@/features/places/place-schema";
 import { getNextPosition } from "@/features/plan/extra-days";
@@ -49,11 +51,11 @@ export async function addPlace(tripId: string, details: PlaceDetails) {
 export async function updatePlace(
   tripId: string,
   placeId: string,
-  details: PlaceDetails,
+  changes: PlaceChanges,
 ) {
   const notAllowed = await getEditProblem(tripId);
   if (notAllowed) return notAllowed;
-  const place = placeSchema.safeParse(details);
+  const place = placeChangesSchema.safeParse(changes);
   if (!place.success) return place.error.issues[0].message;
 
   const { dayNumber } = place.data;

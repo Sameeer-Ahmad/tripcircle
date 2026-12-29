@@ -19,14 +19,14 @@ type PlacePinProps = { map: Map; place: Place; labelSide?: LabelSide };
 
 export function PlacePin({ map, place, labelSide }: PlacePinProps) {
   const { id, canEdit } = useTripPlan();
-  const { selectedPlaceId, selectPlace } = useTripView();
+  const { selectedPlace, selectPlace } = useTripView();
   const { save } = useSave();
   const showToast = useToast();
   const [spot, showSpot] = useOptimistic<Spot>({
     latitude: place.latitude,
     longitude: place.longitude,
   });
-  const isSelected = selectedPlaceId === place.id;
+  const isSelected = selectedPlace?.id === place.id;
   const { name, dayNumber } = place;
 
   function putPinAt(newSpot: Spot, onSaved?: () => void) {
@@ -62,7 +62,7 @@ export function PlacePin({ map, place, labelSide }: PlacePinProps) {
         type="button"
         aria-label={`${getDayName(dayNumber)}, ${name}`}
         aria-pressed={isSelected}
-        onClick={() => selectPlace(place.id)}
+        onClick={() => selectPlace(place)}
         className="relative block cursor-pointer"
       >
         <span className={cn("block origin-bottom", isSelected && "scale-120")}>

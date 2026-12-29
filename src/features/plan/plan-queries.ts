@@ -2,7 +2,7 @@ import { getMember } from "@/features/trips/trip-access";
 import type { Prisma } from "@/generated/prisma/client";
 import { formatDates, getToday } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { getRoute, type Route } from "@/lib/geoapify";
+import { getRoads, type Road } from "@/lib/roads";
 import { canEditTrip } from "@/lib/roles";
 import type { Point } from "@/lib/route-line";
 import { getRouteStops } from "@/lib/route-stops";
@@ -46,7 +46,7 @@ export type Place = TripPlan["places"][number];
 export type DayRoute = {
   dayNumber: number;
   stops: Point[];
-  road: Route | null;
+  roads?: (Road | null)[];
 };
 
 async function getDayRoute(
@@ -54,8 +54,10 @@ async function getDayRoute(
   dayNumber: number,
 ): Promise<DayRoute> {
   const stops = getRouteStops(places, dayNumber);
-  const road = stops.length ? await getRoute(stops).catch(() => null) : null;
-  return { dayNumber, stops, road };
+  const roads = stops.length
+    ? await getRoads(stops).catch(() => undefined)
+    : [];
+  return { dayNumber, stops, roads };
 }
 
 export function getDayRoutes({ days, places }: TripPlan) {

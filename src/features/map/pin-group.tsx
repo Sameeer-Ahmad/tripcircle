@@ -3,15 +3,33 @@
 import type { Map } from "maplibre-gl";
 import { showPlaces } from "@/features/map/map-camera";
 import { MapMarker, type Spot } from "@/features/map/map-marker";
+import { getDistanceInKm } from "@/lib/route-line";
 
-type PinGroupProps = { map: Map; spots: Spot[] };
+const closestZoom = 18;
+const sameSpotInKm = 0.02;
 
-export function PinGroup({ map, spots }: PinGroupProps) {
+type PinGroupProps = { map: Map; spots: Spot[]; onSameSpot: () => void };
+
+export function PinGroup({ map, spots, onSameSpot }: PinGroupProps) {
+  const [first, ...others] = spots;
+  const isSameSpot = others.every(
+    ({ longitude, latitude }) =>
+      getDistanceInKm(
+        [first.longitude, first.latitude],
+        [longitude, latitude],
+      ) < sameSpotInKm,
+  );
+
+  function openGroup() {
+    if (isSameSpot) onSameSpot();
+    else showPlaces(map, spots, closestZoom);
+  }
+
   return (
-    <MapMarker map={map} spot={spots[0]}>
+    <MapMarker map={map} spot={first}>
       <button
         type="button"
-        onClick={() => showPlaces(map, spots)}
+        onClick={openGroup}
         className="bg-ink min-h-12 cursor-pointer rounded-full border-3 border-white px-4 font-sans text-base font-semibold text-white"
       >
         {spots.length} places

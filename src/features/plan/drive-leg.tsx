@@ -4,7 +4,7 @@ import { Car } from "lucide-react";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { cn } from "@/lib/cn";
 import { formatDrive } from "@/lib/route-line";
-import { getLegTo } from "@/lib/route-stops";
+import { getRoadTo } from "@/lib/route-stops";
 
 type DriveLegProps = {
   place: { id: string; dayNumber: number };
@@ -16,13 +16,13 @@ export function DriveLeg({ place, className }: DriveLegProps) {
   const route = dayRoutes?.find(
     ({ dayNumber }) => dayNumber === place.dayNumber,
   );
-  const leg = route && getLegTo(place, places, route);
-  if (!leg) return null;
+  const road = route && getRoadTo(place, places, route);
+  if (road === undefined) return null;
 
   return (
     <p className={cn("text-muted flex items-center gap-2 text-sm", className)}>
       <Car className="size-4 shrink-0" aria-hidden />
-      {formatDrive(leg)}
+      {road ? formatDrive(road) : "No road found"}
     </p>
   );
 }

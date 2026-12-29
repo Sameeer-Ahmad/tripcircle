@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { useEffect } from "react";
 import { PlaceMenu } from "@/features/places/place-menu";
 import { PlaceSummary } from "@/features/places/place-summary";
 import { DriveLeg } from "@/features/plan/drive-leg";
@@ -13,9 +14,10 @@ import { cn } from "@/lib/cn";
 
 export function PlaceRow({ place }: { place: Place }) {
   const { canEdit } = useTripPlan();
-  const { selectedPlaceId, selectPlace, setScreen } = useTripView();
-  const isSelected = selectedPlaceId === place.id;
+  const { screen, selectedPlace, selectPlace, setScreen } = useTripView();
+  const isSelected = selectedPlace?.id === place.id;
   const {
+    node,
     attributes,
     listeners,
     setNodeRef,
@@ -25,8 +27,12 @@ export function PlaceRow({ place }: { place: Place }) {
     isDragging,
   } = useSortable({ id: place.id, disabled: !canEdit });
 
+  useEffect(() => {
+    if (isSelected) node.current?.scrollIntoView({ block: "nearest" });
+  }, [isSelected, screen, node]);
+
   function showOnMap() {
-    selectPlace(place.id);
+    selectPlace(place);
     setScreen("map");
   }
 
@@ -34,7 +40,7 @@ export function PlaceRow({ place }: { place: Place }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(isDragging && "opacity-40")}
+      className={cn("scroll-my-6", isDragging && "opacity-40")}
     >
       <DriveLeg place={place} className="py-0.5 pl-9 sm:pl-14" />
       <div

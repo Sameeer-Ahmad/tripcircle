@@ -2,22 +2,31 @@ import { LngLatBounds, type Map } from "maplibre-gl";
 
 type Spot = { latitude: number; longitude: number };
 
-const maxZoom = 14;
 const placeZoom = 13;
-const padding = { top: 112, right: 80, bottom: 80, left: 80 };
+const heightWithFullPadding = 480;
 
 function getDuration() {
   const wantsNoMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   return wantsNoMotion ? 0 : 1000;
 }
 
-export function showPlaces(map: Map, places: Spot[]) {
+function getPadding(map: Map) {
+  const { clientHeight } = map.getContainer();
+  const share = Math.min(clientHeight / heightWithFullPadding, 1);
+  return { top: 112 * share, right: 80, bottom: 80 * share, left: 80 };
+}
+
+export function showPlaces(map: Map, places: Spot[], maxZoom = 14) {
   if (!places.length) return;
 
   const bounds = new LngLatBounds();
   for (const { longitude, latitude } of places)
     bounds.extend([longitude, latitude]);
-  map.fitBounds(bounds, { padding, maxZoom, duration: getDuration() });
+  map.fitBounds(bounds, {
+    padding: getPadding(map),
+    maxZoom,
+    duration: getDuration(),
+  });
 }
 
 export function flyToPlace(map: Map, { longitude, latitude }: Spot) {

@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import type { ContextType, ReactNode } from "react";
 import { TripPlanContext } from "@/hooks/use-trip-plan";
 import { renderInApp } from "./render-in-app";
 
-const plan = {
+export const plan = {
   id: "trip-1",
   name: "Goa with friends",
   cover: "/photos/covers/lake.jpg",
@@ -16,6 +16,13 @@ const plan = {
   movePlace: jest.fn(),
 };
 
-export function renderInTrip(content: ReactNode) {
-  return renderInApp(<TripPlanContext value={plan}>{content}</TripPlanContext>);
+export function renderInTrip(
+  content: ReactNode,
+  changes: Partial<ContextType<typeof TripPlanContext>> = {},
+) {
+  return renderInApp(
+    <TripPlanContext value={{ ...plan, ...changes }}>
+      {content}
+    </TripPlanContext>,
+  );
 }
