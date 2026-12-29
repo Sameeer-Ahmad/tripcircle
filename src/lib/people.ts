@@ -14,3 +14,7 @@ export function getPersonColor(index: number) {
 export function joinNames(names: string[]) {
   return new Intl.ListFormat("en-GB").format(names);
 }
+
+export function getInitial(name: string) {
+  return [...name][0];
+}

@@ -20,7 +20,13 @@ export function FriendRow({ friend }: { friend: Friend }) {
   const { name, role, isMe } = friend;
 
   function giveRole(newRole: FriendRole) {
-    save(() => changeRole(id, friend.id, newRole));
+    const message =
+      newRole === "VIEWER"
+        ? `${name} can only look now. Your old link for helpers stops working.`
+        : `${name} can help plan now`;
+    save(() => changeRole(id, friend.id, newRole), {
+      onSaved: () => showToast({ message }),
+    });
   }
 
   function handleRemove() {

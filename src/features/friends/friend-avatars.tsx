@@ -1,4 +1,5 @@
 import type { Friend } from "@/features/friends/friend-list";
+import { getInitial } from "@/lib/people";
 
 const maxAvatars = 4;
 
@@ -11,7 +12,7 @@ export function Avatar({ friend }: AvatarProps) {
       style={{ backgroundColor: friend.color }}
       className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-white text-sm font-bold text-white uppercase"
     >
-      {friend.name[0]}
+      {getInitial(friend.name)}
     </span>
   );
 }

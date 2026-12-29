@@ -36,6 +36,7 @@ export async function changeRole(
       where: { tripId_userId: { tripId, userId } },
       data: { role },
     });
+    if (role === "VIEWER") await makeNewLink(tx, tripId, "HELPER");
   });
 }
 

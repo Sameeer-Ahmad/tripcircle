@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getMe, getUserId } from "@/features/auth/session";
+import { findUserId, getMe } from "@/features/auth/session";
 import {
   changeRole,
   leaveTrip,
@@ -144,6 +144,26 @@ test("a removed friend can't come back with an old link", async () => {
   expect(await getRole(people.helper)).toBeUndefined();
 });
 
+test("a helper who may only look now can't use the old link", async () => {
+  const oldToken = getToken("HELPER");
+  logIn("owner");
+  await changeRole(trip.id, people.helper, "VIEWER");
+
+  logIn("helper");
+  await leaveTrip(trip.id);
+  expect(await joinTrip(oldToken)).toBe(linkIsGone);
+  await joinTrip(getToken("VIEWER"));
+  expect(await getRole(people.helper)).toBe("VIEWER");
+});
+
+test("after logging in again, the invitation is still there", async () => {
+  const token = getToken("VIEWER");
+  jest.mocked(findUserId).mockResolvedValue(undefined);
+  await expect(joinTrip(token)).rejects.toMatchObject({
+    digest: expect.stringContaining(`/login?next=/join/${token};`),
+  });
+});
+
 test("the owner can't be removed or made a helper", async () => {
   const isGone = "This person isn't in the trip any more.";
 
@@ -172,7 +192,7 @@ test("a trip never gets more than 20 people, even all at once", async () => {
   const answers = await Promise.all(
     newIds.map((id) => {
       jest.mocked(getMe).mockResolvedValueOnce({ id, email: "", name: "New" });
-      jest.mocked(getUserId).mockResolvedValueOnce(id);
+      jest.mocked(findUserId).mockResolvedValueOnce(id);
       return joinTrip(getToken("VIEWER"));
     }),
   );

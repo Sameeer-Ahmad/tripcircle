@@ -1,8 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { addMe } from "@/features/auth/add-me";
-import { getUserId } from "@/features/auth/session";
+import { addNextPath } from "@/features/auth/next-path";
+import { findUserId } from "@/features/auth/session";
 import { findInvite } from "@/features/friends/invite-queries";
 import { makeNewLink } from "@/features/friends/new-link";
 import { lockTrip } from "@/features/trips/change-trip";
@@ -23,7 +25,8 @@ export async function replaceInvite(tripId: string, role: FriendRole) {
 }
 
 export async function joinTrip(token: string) {
-  const userId = await getUserId();
+  const userId = await findUserId();
+  if (!userId) redirect(addNextPath("/login", `/join/${token}`));
   const invite = await findInvite(token);
   if (!invite) return inviteIsGone;
 
