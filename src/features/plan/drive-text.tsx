@@ -11,5 +11,9 @@ export function DriveText({ dayNumber }: { dayNumber: number }) {
   const { roads } = route;
   if (!roads) return <span>The driving time didn&apos;t load</span>;
   if (!roads.some(Boolean)) return <span>No road found</span>;
-  return <span>{formatDriveTotal(roads)} by car</span>;
+  return (
+    <span className="inline-block first-letter:uppercase">
+      {formatDriveTotal(roads)} by car
+    </span>
+  );
 }
