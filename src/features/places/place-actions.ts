@@ -5,6 +5,7 @@ import { getUserId } from "@/features/auth/session";
 import {
   maxPlacesPerTrip,
   placeSchema,
+  spotSchema,
   type PlaceDetails,
 } from "@/features/places/place-schema";
 import { getNextPosition } from "@/features/plan/extra-days";
@@ -89,6 +90,24 @@ export async function movePlace(tripId: string, newMove: PlaceMove) {
     const newOrder = moveInOrder(dayPlaceIds, placeId, index);
     for (const [position, id] of newOrder.entries())
       await tx.place.update({ where: { id }, data: { dayNumber, position } });
+  });
+}
+
+export async function movePin(
+  tripId: string,
+  placeId: string,
+  newSpot: { latitude: number; longitude: number },
+) {
+  const notAllowed = await getEditProblem(tripId);
+  if (notAllowed) return notAllowed;
+  const id = placeIdSchema.parse(placeId);
+  const spot = spotSchema.parse(newSpot);
+
+  return changeTrip(tripId, async (tx) => {
+    const place = await tx.place.findFirst({ where: { id, tripId } });
+    if (!place) return placeIsGone;
+
+    await tx.place.update({ where: { id }, data: spot });
   });
 }
 

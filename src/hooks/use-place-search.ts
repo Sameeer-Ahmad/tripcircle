@@ -12,7 +12,8 @@ type SearchState = {
 };
 
 const searchIsOff = "The search isn't working right now.";
-const searchLimitReached = "You've searched a lot today. Try again tomorrow.";
+const searchLimitReached =
+  "You've searched a lot today. Try again tomorrow, or put a pin on the map.";
 
 function getProblem({ ok, status }: Response) {
   if (ok) return;

@@ -49,7 +49,7 @@ export function DaySection({ day, places }: DaySectionProps) {
         {canEdit && (
           <button
             type="button"
-            onClick={() => setPlaceForm({ dayNumber })}
+            onClick={() => setPlaceForm({ draft: { dayNumber } })}
             className="hover:bg-panel -mb-1 -ml-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 font-semibold"
           >
             <Plus className="size-5" aria-hidden />

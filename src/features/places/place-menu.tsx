@@ -54,7 +54,7 @@ export function PlaceMenu({ place }: { place: Place }) {
           onConfirm={handleDelete}
           onClose={() => setIsDeleting(false)}
         >
-          It goes away from the plan.
+          It goes away from the list and the map.
         </ConfirmDialog>
       )}
     </>

@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { guessKind, type PlaceKind } from "@/lib/place-kinds";
+import { simplifyLine, type Drive, type Point } from "@/lib/route-line";
 
 const baseUrl = "https://api.geoapify.com/v1";
 const maxResults = 6;
@@ -12,6 +13,8 @@ export type FoundPlace = {
   longitude: number;
 };
 
+export type Route = Drive & { line: Point[]; legs: Drive[] };
+
 type SearchResult = {
   place_id: string;
   name?: string;
@@ -20,6 +23,15 @@ type SearchResult = {
   category?: string;
   lat: number;
   lon: number;
+};
+
+type FoundDrive = { distance: number; time: number };
+
+type RouteResponse = {
+  features: {
+    properties: FoundDrive & { legs: FoundDrive[] };
+    geometry: { coordinates: Point[][] };
+  }[];
 };
 
 function callGeoapify(path: string, options: Record<string, string>) {
@@ -84,4 +96,32 @@ function putBestNamesFirst(results: SearchResult[], text: string) {
   return [...differentPlaces.values()].toSorted(
     (a, b) => getMatch(b) - getMatch(a),
   );
+}
+
+function toDrive({ distance, time }: FoundDrive): Drive {
+  return {
+    kilometres: Math.round(distance / 1000),
+    minutes: Math.round(time / 60),
+  };
+}
+
+export async function getRoute(stops: Point[]): Promise<Route | null> {
+  "use cache";
+  cacheLife("days");
+
+  const response = await callGeoapify("/routing", {
+    waypoints: stops.map(([lon, lat]) => `${lat},${lon}`).join("|"),
+    mode: "drive",
+  });
+  if (response.status === 400) return null;
+  if (!response.ok) throw new Error(`Route failed: ${response.status}`);
+
+  const { features }: RouteResponse = await response.json();
+  const { properties, geometry } = features[0];
+
+  return {
+    ...toDrive(properties),
+    legs: properties.legs.map(toDrive),
+    line: simplifyLine(geometry.coordinates.flat(), properties.distance / 1000),
+  };
 }

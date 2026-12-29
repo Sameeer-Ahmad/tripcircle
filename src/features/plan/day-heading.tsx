@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { DayTitleForm } from "@/features/plan/day-title-form";
+import { DriveText } from "@/features/plan/drive-text";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { getDayName, ideasDay, type TripDayInfo } from "@/lib/trip-days";
 
@@ -22,6 +23,7 @@ export function DayHeading({ day }: { day: TripDayInfo }) {
         <p className="text-muted mt-1.5 flex flex-wrap gap-x-3 text-sm">
           {isIdeas && <span>Not planned yet</span>}
           {!isIdeas && title && <span>{getDayName(dayNumber)}</span>}
+          {!isIdeas && <DriveText dayNumber={dayNumber} />}
         </p>
       </div>
       {canEdit && !isIdeas && (
