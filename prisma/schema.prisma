@@ -23,6 +23,7 @@ model Trip {
   members   TripMember[]
   invites   Invite[]
   polls     Poll[]
+  bookings  Booking[]
   days      TripDay[]
   places    Place[]
 }
@@ -34,6 +35,7 @@ model Person {
   searchCount Int          @default(0)
   memberships TripMember[]
   votes       Vote[]
+  bookings    Booking[]
 }
 
 model TripMember {
@@ -119,4 +121,21 @@ model Vote {
 
   @@id([pollId, userId])
   @@index([optionId])
+}
+
+model Booking {
+  id        String   @id @default(uuid()) @db.Uuid
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId    String   @db.Uuid
+  kind      String
+  title     String
+  dayNumber Int
+  note      String
+  link      String
+  paper     String?
+  addedBy   Person   @relation(fields: [addedById], references: [id], onDelete: Cascade)
+  addedById String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@index([tripId])
 }

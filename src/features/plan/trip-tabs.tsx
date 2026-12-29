@@ -7,18 +7,22 @@ import { useTripPlan } from "@/hooks/use-trip-plan";
 const tabs = [
   { label: "Plan", segment: null, path: "" },
   { label: "Votes", segment: "votes", path: "/votes" },
+  { label: "Bookings", segment: "bookings", path: "/bookings" },
 ];
 
 export function TripTabs() {
-  const { id } = useTripPlan();
+  const { id, canEdit } = useTripPlan();
   const openSegment = useSelectedLayoutSegment();
+  const myTabs = tabs.filter(
+    ({ segment }) => canEdit || segment !== "bookings",
+  );
 
   return (
     <nav
       aria-label="Parts of the trip"
       className="bg-sun sticky top-0 z-10 flex gap-1 py-3 sm:gap-2"
     >
-      {tabs.map(({ label, segment, path }) => (
+      {myTabs.map(({ label, segment, path }) => (
         <Link
           key={label}
           href={`/trips/${id}${path}`}

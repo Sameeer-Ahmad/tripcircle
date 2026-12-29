@@ -10,6 +10,7 @@ import { maxTripsPerPerson } from "@/lib/trips";
 import { logIn, people, removePeople, removeTrips } from "./sample-trip";
 
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
+jest.mock("next/server", () => ({ after: jest.fn() }));
 jest.mock("@/features/auth/session");
 
 const noDates = { startDate: "", endDate: "" };

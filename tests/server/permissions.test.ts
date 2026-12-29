@@ -1,3 +1,8 @@
+import {
+  addBooking,
+  deleteBooking,
+  updateBooking,
+} from "@/features/bookings/booking-actions";
 import { changeRole, removeFriend } from "@/features/friends/friend-actions";
 import { replaceInvite } from "@/features/friends/invite-actions";
 import {
@@ -22,6 +27,7 @@ import {
   addPeople,
   addTrip,
   bagaBeach,
+  hotel,
   logIn,
   people,
   readTrip,
@@ -32,11 +38,13 @@ import {
 } from "./sample-trip";
 
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
+jest.mock("next/server", () => ({ after: jest.fn() }));
 jest.mock("@/features/auth/session");
 
 type Change = (trip: SampleTrip) => Promise<string | undefined>;
 
 const place = { ...bagaBeach, name: "Fort Aguada" };
+const train = { ...hotel, title: "Train", paper: null };
 const spot = { latitude: 10, longitude: 70 };
 const dates = { name: "New name", startDate: "", endDate: "" };
 
@@ -56,6 +64,9 @@ const changesForPlanners: Record<string, Change> = {
     castVote(id, polls[0].id, polls[0].options[0].id),
   closePoll: ({ id, polls }) => closePoll(id, polls[0].id),
   deletePoll: ({ id, polls }) => deletePoll(id, polls[0].id),
+  addBooking: ({ id }) => addBooking(id, train),
+  updateBooking: ({ id, bookings }) => updateBooking(id, bookings[0].id, train),
+  deleteBooking: ({ id, bookings }) => deleteBooking(id, bookings[0].id),
 };
 
 const changesForTheOwner: Record<string, Change> = {

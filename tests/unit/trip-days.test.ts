@@ -1,4 +1,4 @@
-import { getDayColor, listTripDays } from "@/lib/trip-days";
+import { getBookingDay, getDayColor, listTripDays } from "@/lib/trip-days";
 
 test("lists every day with its title and date", () => {
   const days = listTripDays({
@@ -17,4 +17,9 @@ test("lists every day with its title and date", () => {
 test("starts again with the first color on day 6", () => {
   expect(getDayColor(6)).toBe(getDayColor(1));
   expect(getDayColor(2)).not.toBe(getDayColor(1));
+});
+
+test("a booking is for one day or for the whole trip", () => {
+  expect(getBookingDay(0)).toBe("Whole trip");
+  expect(getBookingDay(2)).toBe("Day 2");
 });

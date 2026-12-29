@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { findUserId, getMe, getUserId } from "@/features/auth/session";
 import type { Prisma } from "@/generated/prisma/client";
@@ -40,7 +41,16 @@ const everything = {
     include: { options: { orderBy: { position: "asc" } }, votes: true },
     orderBy: { id: "asc" },
   },
+  bookings: { orderBy: { id: "asc" } },
 } satisfies Prisma.TripInclude;
+
+export const hotel = {
+  title: "Hotel",
+  kind: "hotel",
+  dayNumber: 0,
+  note: "",
+  link: "",
+} as const;
 
 export const bagaBeach = {
   name: "Baga Beach",
@@ -73,6 +83,13 @@ export function addTrip() {
       places: {
         create: { ...bagaBeach, position: 0, addedBy: people.owner },
       },
+      bookings: {
+        create: {
+          ...hotel,
+          paper: "ticket.pdf",
+          addedById: people.owner,
+        },
+      },
       polls: {
         create: {
           question: "Which beach?",
@@ -94,4 +111,10 @@ export type SampleTrip = Awaited<ReturnType<typeof addTrip>>;
 export async function removeTrips() {
   const userId = { in: Object.values(people) };
   await db.trip.deleteMany({ where: { members: { some: { userId } } } });
+}
+
+export async function finishAfterwards() {
+  const tasks = jest.mocked(after).mock.calls.map(([task]) => task);
+  jest.mocked(after).mockClear();
+  for (const task of tasks) if (typeof task === "function") await task();
 }

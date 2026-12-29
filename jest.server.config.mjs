@@ -9,5 +9,6 @@ export default createJestConfig({
     "^(@prisma/client/runtime/.*)\\.mjs$": "$1.js",
   },
   setupFiles: ["<rootDir>/tests/server/use-local-database.ts"],
+  maxWorkers: 4,
   testMatch: ["<rootDir>/tests/server/*.test.ts"],
 });
