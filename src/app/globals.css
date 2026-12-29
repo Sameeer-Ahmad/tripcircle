@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #16191d;
+  --color-sun: #ffc845;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree);
+  --font-heading: var(--font-anek);
+}
+
+@layer base {
+  .font-heading {
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
