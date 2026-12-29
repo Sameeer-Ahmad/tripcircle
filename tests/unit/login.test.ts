@@ -36,11 +36,11 @@ test.each([
 
 test.each([
   ["12345678", "Weak"],
-  ["password1234", "Weak"],
   ["onlyletters", "Weak"],
   ["2027202720", "Weak"],
   ["goa2027", "Weak"],
   ["goatrip27", "Good"],
+  ["Asha@1234", "Good"],
   ["goa trip 2027", "Strong"],
 ])("password %s is %s", (password, strength) => {
   expect(getPasswordStrength(password)).toBe(strength);

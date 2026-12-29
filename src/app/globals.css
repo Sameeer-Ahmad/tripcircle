@@ -67,3 +67,12 @@
       )
       right / 51% 100% no-repeat;
 }
+
+@utility popover-menu {
+  position: fixed;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  margin: 0;
+  position-try-fallbacks: flip-block, flip-inline;
+}

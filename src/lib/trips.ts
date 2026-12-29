@@ -1,0 +1,40 @@
+import { addDays, countDays } from "@/lib/dates";
+
+export const maxTripDays = 30;
+export const maxTripsPerPerson = 20;
+
+type TripDates = { startDate: Date | null; endDate: Date | null };
+type TripLength = TripDates & { dayCount: number };
+
+const covers = ["lake", "valley", "river"];
+
+export function getCover({ id }: { id: string }) {
+  return `/photos/covers/${covers[parseInt(id[0], 16) % covers.length]}.jpg`;
+}
+
+export function isFinished(
+  { startDate, endDate, dayCount }: TripLength,
+  today: Date,
+) {
+  if (!startDate) return false;
+  return (endDate ?? addDays(startDate, dayCount - 1)) < today;
+}
+
+export function getDaysToGo(trip: TripLength, today: Date) {
+  if (!trip.startDate || isFinished(trip, today)) return undefined;
+  return Math.max(countDays(today, trip.startDate), 0);
+}
+
+export function formatCountdown(daysToGo: number) {
+  if (daysToGo === 0) return "Happening now";
+  if (daysToGo === 1) return "Tomorrow";
+  return `In ${daysToGo} days`;
+}
+
+export function getDayCount(
+  { startDate, endDate }: TripDates,
+  currentCount: number,
+) {
+  if (!startDate || !endDate) return currentCount;
+  return countDays(startDate, endDate) + 1;
+}
