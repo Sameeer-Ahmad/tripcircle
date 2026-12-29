@@ -8,9 +8,14 @@ import { getDistanceInKm } from "@/lib/route-line";
 const closestZoom = 18;
 const sameSpotInKm = 0.02;
 
-type PinGroupProps = { map: Map; spots: Spot[]; onSameSpot: () => void };
+type PinGroupProps = {
+  map: Map;
+  spots: Spot[];
+  noun: "places" | "photos";
+  onSameSpot: () => void;
+};
 
-export function PinGroup({ map, spots, onSameSpot }: PinGroupProps) {
+export function PinGroup({ map, spots, noun, onSameSpot }: PinGroupProps) {
   const [first, ...others] = spots;
   const isSameSpot = others.every(
     ({ longitude, latitude }) =>
@@ -32,7 +37,7 @@ export function PinGroup({ map, spots, onSameSpot }: PinGroupProps) {
         onClick={openGroup}
         className="bg-ink min-h-12 cursor-pointer rounded-full border-3 border-white px-4 font-sans text-base font-semibold text-white"
       >
-        {spots.length} places
+        {spots.length} {noun}
       </button>
     </MapMarker>
   );

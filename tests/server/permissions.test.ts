@@ -1,4 +1,9 @@
 import {
+  addPhoto,
+  deletePhoto,
+  updatePhoto,
+} from "@/features/album/photo-actions";
+import {
   addBooking,
   deleteBooking,
   updateBooking,
@@ -29,6 +34,7 @@ import {
   deletePoll,
 } from "@/features/votes/poll-actions";
 import { db } from "@/lib/db";
+import { createFilePath } from "@/lib/file-paths";
 import {
   addPeople,
   addTrip,
@@ -80,6 +86,15 @@ const changesForPlanners: Record<string, Change> = {
   tickPackingItem: ({ id, packing }) =>
     tickPackingItem(id, packing[0].id, true),
   deletePackingItem: ({ id, packing }) => deletePackingItem(id, packing[0].id),
+  addPhoto: ({ id }) =>
+    addPhoto(id, {
+      path: createFilePath(id, "jpg"),
+      takenAt: null,
+      latitude: null,
+      longitude: null,
+    }),
+  updatePhoto: ({ id, photos }) => updatePhoto(id, photos[0].id, spot),
+  deletePhoto: ({ id, photos }) => deletePhoto(id, photos[0].id),
 };
 
 const changesForTheOwner: Record<string, Change> = {

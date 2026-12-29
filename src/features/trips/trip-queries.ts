@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import { canEditTrip } from "@/lib/roles";
 import { formatCount } from "@/lib/text";
 import { ideasDay } from "@/lib/trip-days";
-import { getCover, getDaysToGo, isFinished } from "@/lib/trips";
+import { coverPlaces, getCover, getDaysToGo, isFinished } from "@/lib/trips";
 
 const isPlanned = { dayNumber: { not: ideasDay } };
 
@@ -25,6 +25,7 @@ function getTripParts(userId: string) {
       },
     },
     members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
+    places: coverPlaces,
     _count: { select: { places: { where: isPlanned } } },
   } satisfies Prisma.TripInclude;
 }

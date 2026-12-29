@@ -25,6 +25,7 @@ export function PlaceGroup({ map, places }: PlaceGroupProps) {
       <PinGroup
         map={map}
         spots={places}
+        noun="places"
         onSameSpot={() => setIsListOpen(true)}
       />
       {isListOpen && (

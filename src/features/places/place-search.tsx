@@ -53,10 +53,7 @@ export function PlaceSearch({ onFound, onUseMap }: PlaceSearchProps) {
                 onClick={() => onFound(place)}
                 className="hover:bg-panel focus-visible:bg-panel flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left"
               >
-                <PlacePicture
-                  kind={place.kind}
-                  className="h-11 w-14 rounded-lg"
-                />
+                <PlacePicture place={place} className="h-11 w-14 rounded-lg" />
                 <span className="min-w-0">
                   <span className="block font-bold">{place.name}</span>
                   <span className="text-muted block truncate text-sm">

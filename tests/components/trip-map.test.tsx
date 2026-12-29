@@ -6,6 +6,8 @@ import TripMap from "@/features/map/trip-map";
 import { renderInTrip } from "./render-in-trip";
 
 jest.mock("@/features/places/place-actions", () => ({}));
+jest.mock("@/features/album/photo-actions", () => ({}));
+jest.mock("next/navigation", () => ({ useSelectedLayoutSegment: () => null }));
 jest.mock("maplibre-gl", () => ({
   LngLatBounds: jest.fn(() => ({ extend: jest.fn() })),
   Map: jest.fn(() => {

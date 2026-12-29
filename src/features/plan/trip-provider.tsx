@@ -3,8 +3,8 @@
 import { useOptimistic, useState, type ReactNode } from "react";
 import { movePlace } from "@/features/places/place-actions";
 import type { DayRoute, Place, TripPlan } from "@/features/plan/plan-queries";
-import { useDayRoutes } from "@/hooks/use-day-routes";
 import { useLiveTrip } from "@/hooks/use-live-trip";
+import { useDayRoutes } from "@/hooks/use-day-routes";
 import { useSave } from "@/hooks/use-save";
 import { TripPlanContext } from "@/hooks/use-trip-plan";
 import { TripViewContext, type OpenPlaceForm } from "@/hooks/use-trip-view";
@@ -22,8 +22,8 @@ export function TripProvider({
   children,
 }: TripProviderProps) {
   const { save } = useSave();
-  const onlineIds = useLiveTrip(plan.id, plan.myId);
   const dayRoutes = useDayRoutes(newRoutes);
+  const onlineIds = useLiveTrip(plan.id, plan.myId);
   const [places, showMove] = useOptimistic<Place[], PlaceMove>(
     plan.places,
     applyMove,
@@ -33,6 +33,8 @@ export function TripProvider({
   const [selectedPlace, setSelectedPlace] = useState<{ id: string }>();
   const [placeForm, setPlaceForm] = useState<OpenPlaceForm>();
   const [dayForNewPin, setDayForNewPin] = useState<number>();
+  const [openPhotoId, openPhoto] = useState<string>();
+  const [photoForSpot, setPhotoForSpot] = useState<string>();
 
   if (selectedDay !== undefined && selectedDay > plan.days.length)
     selectDay(undefined);
@@ -60,6 +62,10 @@ export function TripProvider({
           setPlaceForm,
           dayForNewPin,
           setDayForNewPin,
+          openPhotoId,
+          openPhoto,
+          photoForSpot,
+          setPhotoForSpot,
         }}
       >
         {children}

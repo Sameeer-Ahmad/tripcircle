@@ -20,6 +20,10 @@ type TripView = {
   setPlaceForm: (form: OpenPlaceForm | undefined) => void;
   dayForNewPin: number | undefined;
   setDayForNewPin: (dayNumber: number | undefined) => void;
+  openPhotoId: string | undefined;
+  openPhoto: (photoId: string | undefined) => void;
+  photoForSpot: string | undefined;
+  setPhotoForSpot: (photoId: string | undefined) => void;
 };
 
 export const TripViewContext = createContext<TripView | null>(null);

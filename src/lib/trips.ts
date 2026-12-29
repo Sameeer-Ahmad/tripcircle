@@ -1,4 +1,6 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { addDays, countDays } from "@/lib/dates";
+import { ideasDay } from "@/lib/trip-days";
 
 export const maxTripDays = 30;
 export const maxTripsPerPerson = 20;
@@ -9,8 +11,35 @@ type TripLength = TripDates & { dayCount: number };
 
 const covers = ["lake", "valley", "river"];
 
-export function getCover({ id }: { id: string }) {
-  return `/photos/covers/${covers[parseInt(id[0], 16) % covers.length]}.jpg`;
+const coverKinds = ["beach", "nature", "snow", "sight", "temple"];
+
+export const coverPlaces = {
+  where: {
+    dayNumber: { not: ideasDay },
+    kind: { in: coverKinds },
+    photoUrl: { not: null },
+  },
+  select: { dayNumber: true, kind: true, photo: true },
+  orderBy: [{ dayNumber: "asc" }, { position: "asc" }],
+  take: 1,
+} satisfies Prisma.Trip$placesArgs;
+
+type TripWithCover = {
+  id: string;
+  places: {
+    dayNumber: number;
+    kind: string;
+    photo: { url: string } | null;
+  }[];
+};
+
+export function getCover({ id, places }: TripWithCover) {
+  const place = places.find(
+    ({ dayNumber, kind, photo }) =>
+      dayNumber !== ideasDay && coverKinds.includes(kind) && photo,
+  );
+  const firstCover = covers[parseInt(id[0], 16) % covers.length];
+  return place?.photo?.url ?? `/photos/covers/${firstCover}.jpg`;
 }
 
 export function isFinished(

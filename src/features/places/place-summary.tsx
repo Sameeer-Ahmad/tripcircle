@@ -7,7 +7,7 @@ export function PlaceSummary({ place }: { place: Place }) {
   return (
     <span className="flex min-w-0 items-center gap-3 text-left sm:gap-4">
       <PlacePicture
-        kind={place.kind}
+        place={place}
         className="h-18 w-18 rounded-xl sm:h-21 sm:w-28"
       />
       <span className="min-w-0">

@@ -33,6 +33,7 @@ export const plan = {
   canEdit: true,
   friends: [asha, rahul],
   invites: [],
+  photos: [],
   dayRoutes: [],
   onlineIds: [],
   movePlace: jest.fn(),

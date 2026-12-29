@@ -16,6 +16,7 @@ import {
 } from "./sample-trip";
 
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
+jest.mock("next/server", () => ({ after: jest.fn() }));
 jest.mock("@/features/auth/session");
 
 let trip: SampleTrip;

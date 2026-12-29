@@ -1,4 +1,5 @@
 import type { Transaction } from "@/features/trips/change-trip";
+import { noDay } from "@/lib/photos";
 import { ideasDay, wholeTrip } from "@/lib/trip-days";
 
 export async function getNextPosition(
@@ -33,9 +34,13 @@ export async function clearExtraDays(
     position++;
   }
 
-  await tx.tripDay.deleteMany({ where: extraDays });
   await tx.booking.updateMany({
     where: extraDays,
     data: { dayNumber: wholeTrip },
   });
+  await tx.photo.updateMany({
+    where: extraDays,
+    data: { dayNumber: noDay },
+  });
+  await tx.tripDay.deleteMany({ where: extraDays });
 }

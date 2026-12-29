@@ -38,6 +38,7 @@ function makePlace(name: string, dayNumber: number, latitude: number): Place {
     position: 0,
     time: "",
     note: "",
+    photo: null,
   };
 }
 

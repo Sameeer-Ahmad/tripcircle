@@ -2,6 +2,7 @@
 
 import { List, Map } from "lucide-react";
 import type { ReactNode } from "react";
+import { PhotoViewer } from "@/features/album/photo-viewer";
 import { LazyTripMap } from "@/features/map/lazy-trip-map";
 import { PlaceDialog } from "@/features/places/place-dialog";
 import { TripCover } from "@/features/plan/trip-cover";
@@ -60,6 +61,7 @@ export function TripPanels({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <PlaceDialog />
+      <PhotoViewer />
     </main>
   );
 }

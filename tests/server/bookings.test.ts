@@ -19,6 +19,7 @@ import {
   finishAfterwards,
   hotel,
   logIn,
+  makeOld,
   people,
   readTrip,
   removePeople,
@@ -54,13 +55,6 @@ async function uploadPaper(tripId = trip.id) {
   return upload.path;
 }
 
-async function makeOld(paper: string) {
-  await db.$executeRaw`
-    UPDATE storage.objects SET created_at = now() - INTERVAL '2 days'
-    WHERE name = ${paper}
-  `;
-}
-
 async function findNewBooking() {
   const booking = await db.booking.findFirstOrThrow({
     where: { tripId: trip.id, title: "Train" },
@@ -92,6 +86,7 @@ test("a paper is saved and opens again", async () => {
     await findPaper(await findNewBooking()),
   );
   expect(status).toBe(302);
+  expect(headers.get("cache-control")).toBe("no-store");
   const file = await fetch(headers.get("location")!);
   expect(await file.text()).toBe(content);
 });

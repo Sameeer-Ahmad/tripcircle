@@ -10,12 +10,31 @@ import { getRouteStops } from "@/lib/route-stops";
 import { listTripDays } from "@/lib/trip-days";
 import { getCover, getDaysToGo } from "@/lib/trips";
 
+const photoParts = {
+  select: {
+    id: true,
+    dayNumber: true,
+    latitude: true,
+    longitude: true,
+    addedBy: { select: { name: true } },
+  },
+  orderBy: [{ dayNumber: "asc" }, { takenAt: "asc" }, { createdAt: "asc" }],
+} satisfies Prisma.Trip$photosArgs;
+
 const planParts = {
   days: true,
   invites: true,
+  photos: photoParts,
   members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
   places: {
-    omit: { createdAt: true, tripId: true, addedBy: true },
+    include: { photo: true },
+    omit: {
+      createdAt: true,
+      tripId: true,
+      addedBy: true,
+      photoUrl: true,
+      nextPhotoSearch: true,
+    },
     orderBy: [{ dayNumber: "asc" }, { position: "asc" }],
   },
 } satisfies Prisma.TripInclude;
@@ -40,6 +59,7 @@ export async function getTripPlan(tripId: string) {
     hasEndDate: trip.endDate !== null,
     days: listTripDays(trip),
     places: trip.places,
+    photos: trip.photos,
     myId: member.userId,
     isOwner,
     canEdit: canEditTrip(member.role),
@@ -50,6 +70,7 @@ export async function getTripPlan(tripId: string) {
 
 export type TripPlan = NonNullable<Awaited<ReturnType<typeof getTripPlan>>>;
 export type Place = TripPlan["places"][number];
+export type Photo = TripPlan["photos"][number];
 
 export type DayRoute = {
   dayNumber: number;
