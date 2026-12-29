@@ -29,6 +29,7 @@ export async function proxy(request: NextRequest) {
   function goTo(path: string) {
     const redirect = NextResponse.redirect(new URL(path, request.url));
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    redirect.headers.set("Cache-Control", "no-store");
     return redirect;
   }
 
