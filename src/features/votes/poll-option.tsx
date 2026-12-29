@@ -20,7 +20,7 @@ type PollOptionProps = {
 
 export function PollOption({ poll, option, share }: PollOptionProps) {
   const { id, places, canEdit } = useTripPlan();
-  const { isSaving, save } = useSave();
+  const { save } = useSave();
   const { text, voters } = option;
   const place = places.find(({ name }) => name === text);
   const isMyVote = voters.some(({ isMe }) => isMe);
@@ -32,7 +32,7 @@ export function PollOption({ poll, option, share }: PollOptionProps) {
     <button
       type="button"
       aria-pressed={isMyVote}
-      disabled={!canEdit || poll.isClosed || isSaving}
+      disabled={!canEdit || poll.isClosed}
       onClick={() => save(() => castVote(id, poll.id, option.id))}
       className="border-line enabled:hover:border-ink aria-pressed:border-ink relative isolate flex min-h-18 w-full items-center gap-3.5 overflow-hidden rounded-xl border-2 bg-white py-2 pr-4 pl-3 text-left enabled:cursor-pointer"
     >

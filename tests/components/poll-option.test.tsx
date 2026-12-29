@@ -41,6 +41,16 @@ test("shows who voted and saves my vote", async () => {
   expect(castVote).toHaveBeenCalledWith("trip-1", "poll-1", "option-1");
 });
 
+test("keeps the focus while the vote is saved", async () => {
+  jest.mocked(castVote).mockReturnValue(new Promise(() => {}));
+  renderInTrip(<PollOption poll={poll} option={option} share={1} />);
+
+  await userEvent.click(getOption());
+
+  expect(getOption()).toBeEnabled();
+  expect(getOption()).toHaveFocus();
+});
+
 test("a viewer can't vote", async () => {
   renderInTrip(<PollOption poll={poll} option={option} share={1} />, {
     canEdit: false,

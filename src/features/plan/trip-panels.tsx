@@ -23,7 +23,7 @@ export function TripPanels({ children }: { children: ReactNode }) {
     <main className="flex min-h-0 flex-1 flex-col lg:flex-row lg:pr-6 lg:pb-6">
       <div
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 lg:max-w-2xl",
+          "min-h-0 flex-1 scroll-pt-20 overflow-y-auto px-4 sm:px-6 lg:max-w-2xl",
           screen === "map" && "max-lg:hidden",
         )}
       >
