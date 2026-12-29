@@ -49,7 +49,7 @@ export function TripMenu({ trip }: { trip: TripCardInfo }) {
           onConfirm={handleDelete}
           onClose={closeDialog}
         >
-          You can&apos;t get it back.
+          All its places and days are deleted too. You can&apos;t get them back.
         </ConfirmDialog>
       )}
     </>

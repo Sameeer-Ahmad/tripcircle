@@ -1,6 +1,5 @@
 import { getUserId } from "@/features/auth/session";
-import { getMember } from "@/features/trips/trip-access";
-import type { Trip } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import {
   formatDates,
   formatShortDate,
@@ -8,9 +7,16 @@ import {
   toDateInput,
 } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { ideasDay } from "@/lib/trip-days";
 import { getCover, getDaysToGo, isFinished } from "@/lib/trips";
 
-function toTripCard(trip: Trip, today: Date) {
+const placeCount = {
+  _count: { select: { places: { where: { dayNumber: { not: ideasDay } } } } },
+} satisfies Prisma.TripInclude;
+
+type CountedTrip = Prisma.TripGetPayload<{ include: typeof placeCount }>;
+
+function toTripCard(trip: CountedTrip, today: Date) {
   const { id, name, startDate, endDate, dayCount } = trip;
   const dates = formatDates(startDate, endDate);
 
@@ -23,6 +29,7 @@ function toTripCard(trip: Trip, today: Date) {
     endDate: toDateInput(endDate),
     leaves: startDate ? formatShortDate(startDate) : "",
     dayCount,
+    placeCount: trip._count.places,
     daysToGo: getDaysToGo(trip, today),
   };
 }
@@ -33,6 +40,7 @@ export async function getMyTrips() {
   const userId = await getUserId();
   const savedTrips = await db.trip.findMany({
     where: { members: { some: { userId } } },
+    include: placeCount,
     orderBy: { createdAt: "desc" },
   });
 
@@ -44,12 +52,4 @@ export async function getMyTrips() {
   const otherTrips = trips.filter((trip) => trip !== nextTrip);
 
   return { nextTrip, otherTrips };
-}
-
-export async function getTrip(tripId: string) {
-  const member = await getMember(tripId);
-  if (!member) return null;
-
-  const trip = await db.trip.findUnique({ where: { id: tripId } });
-  return trip && toTripCard(trip, getToday());
 }

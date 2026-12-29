@@ -2,20 +2,20 @@ import { refresh } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
-type Transaction = Prisma.TransactionClient;
+export type Transaction = Prisma.TransactionClient;
 
 export async function changeTrip(
   tripId: string,
-  change: (tx: Transaction, dayCount: number) => Promise<void>,
+  change: (tx: Transaction, dayCount: number) => Promise<string | void>,
 ) {
   const problem = await db.$transaction(async (tx) => {
     const [trip] = await tx.$queryRaw<{ dayCount: number }[]>`
       SELECT "dayCount" FROM "Trip" WHERE id = ${tripId}::uuid FOR UPDATE
     `;
     if (!trip) return "This trip was already deleted.";
-    await change(tx, trip.dayCount);
+    return change(tx, trip.dayCount);
   });
 
-  if (problem) return problem;
   refresh();
+  if (problem) return problem;
 }
