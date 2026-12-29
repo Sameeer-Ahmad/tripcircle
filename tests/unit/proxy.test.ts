@@ -6,18 +6,24 @@ import { proxy } from "@/proxy";
 jest.mock("@supabase/ssr", () => ({ createServerClient: jest.fn() }));
 
 const home = "http://localhost:3200";
+const email = "asha@example.com";
 
-async function open(path: string, email?: string) {
+type OpenOptions = { email?: string; headers?: Record<string, string> };
+
+async function open(path: string, { email, headers: sent }: OpenOptions = {}) {
   const getUser = async () => ({ data: { user: email ? { email } : null } });
   const client = { auth: { getUser } } as unknown;
   jest
     .mocked(createServerClient)
     .mockReturnValue(client as ReturnType<typeof createServerClient>);
 
-  const { headers } = await proxy(new NextRequest(home + path));
+  const { headers } = await proxy(
+    new NextRequest(home + path, { headers: sent }),
+  );
   return {
     goesTo: headers.get("location")?.replace(home, ""),
     keep: headers.get("cache-control"),
+    passesOn: headers.get("x-middleware-override-headers")?.split(","),
   };
 }
 
@@ -33,15 +39,24 @@ test.each([
   ["/signup?next=/trips/abc-1", "/trips/abc-1"],
   ["/login?next=https://bad.example", "/trips"],
 ])("with a login, %s leads to %s", async (path, goesTo) => {
-  expect((await open(path, "asha@example.com")).goesTo).toBe(goesTo);
+  expect((await open(path, { email })).goesTo).toBe(goesTo);
 });
 
 test("lets people with a login open their trips", async () => {
-  const { goesTo } = await open("/trips", "asha@example.com");
+  const { goesTo } = await open("/trips", { email });
   expect(goesTo).toBeUndefined();
 });
 
 test("the browser never keeps a redirect", async () => {
   expect((await open("/trips")).keep).toBe("no-store");
-  expect((await open("/login", "asha@example.com")).keep).toBe("no-store");
+  expect((await open("/login", { email })).keep).toBe("no-store");
+});
+
+test("a click after the login has ended reaches the server without a login", async () => {
+  const headers = { "next-action": "abc", cookie: "login=old" };
+  const { goesTo, passesOn } = await open("/trips", { headers });
+
+  expect(goesTo).toBeUndefined();
+  expect(passesOn).toContain("next-action");
+  expect(passesOn).not.toContain("cookie");
 });

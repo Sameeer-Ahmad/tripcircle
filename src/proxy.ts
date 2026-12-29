@@ -4,6 +4,12 @@ import { addNextPath, getNextPath } from "@/features/auth/next-path";
 
 const loginPaths = ["/login", "/signup"];
 
+function sendWithoutLogin(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  return NextResponse.next({ request: { headers } });
+}
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -40,7 +46,10 @@ export async function proxy(request: NextRequest) {
   if (loginPaths.includes(pathname))
     return isLoggedIn ? goTo(getNextPath(searchParams.get("next"))) : response;
 
-  if (!isLoggedIn) return goTo(addNextPath("/login", getNextPath(pathname)));
+  if (!isLoggedIn) {
+    if (request.headers.has("next-action")) return sendWithoutLogin(request);
+    return goTo(addNextPath("/login", getNextPath(pathname)));
+  }
 
   return response;
 }
