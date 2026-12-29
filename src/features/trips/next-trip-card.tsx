@@ -3,6 +3,7 @@ import { TripPeople } from "@/features/friends/trip-people";
 import { TripMenu } from "@/features/trips/trip-menu";
 import { TripName } from "@/features/trips/trip-name";
 import type { TripCardInfo } from "@/features/trips/trip-queries";
+import { TripTodos } from "@/features/trips/trip-todos";
 import { roleNames } from "@/lib/roles";
 
 export function NextTripCard({ trip }: { trip: TripCardInfo }) {
@@ -29,6 +30,7 @@ export function NextTripCard({ trip }: { trip: TripCardInfo }) {
           <Fact label="You are" value={roleNames[trip.role]} />
         </dl>
         <TripPeople friends={trip.friends} />
+        <TripTodos trip={trip} />
       </div>
       <DaysToGo daysToGo={trip.daysToGo} />
     </article>

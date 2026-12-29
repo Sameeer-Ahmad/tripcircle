@@ -8,33 +8,55 @@ import {
   toDateInput,
 } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { canEditTrip } from "@/lib/roles";
+import { formatCount } from "@/lib/text";
 import { ideasDay } from "@/lib/trip-days";
 import { getCover, getDaysToGo, isFinished } from "@/lib/trips";
 
-const tripParts = {
-  members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
-  _count: { select: { places: { where: { dayNumber: { not: ideasDay } } } } },
-} satisfies Prisma.TripInclude;
+const isPlanned = { dayNumber: { not: ideasDay } };
 
-type TripWithParts = Prisma.TripGetPayload<{ include: typeof tripParts }>;
+function getTripParts(userId: string) {
+  return {
+    polls: { where: { isClosed: false, votes: { none: { userId } } } },
+    members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
+    _count: { select: { places: { where: isPlanned } } },
+  } satisfies Prisma.TripInclude;
+}
+
+type TripWithParts = Prisma.TripGetPayload<{
+  include: ReturnType<typeof getTripParts>;
+}>;
+
+function listTodos({ polls }: TripWithParts) {
+  return [
+    {
+      path: "votes",
+      count: polls.length,
+      text: `${formatCount(polls.length, "vote")} waiting for you`,
+    },
+  ].filter(({ count }) => count > 0);
+}
 
 function toTripCard(trip: TripWithParts, member: TripMember, today: Date) {
+  const { role, userId } = member;
   const { id, name, startDate, endDate, dayCount } = trip;
+  const finished = isFinished(trip, today);
   const dates = formatDates(startDate, endDate);
 
   return {
     id,
     name,
-    role: member.role,
+    role,
     cover: getCover(trip),
-    dates: isFinished(trip, today) ? `Finished, ${dates}` : dates,
+    dates: finished ? `Finished, ${dates}` : dates,
     startDate: toDateInput(startDate),
     endDate: toDateInput(endDate),
     leaves: startDate ? formatShortDate(startDate) : "",
     dayCount,
     placeCount: trip._count.places,
     daysToGo: getDaysToGo(trip, today),
-    friends: listFriends(trip.members, member.userId),
+    friends: listFriends(trip.members, userId),
+    todos: canEditTrip(role) && !finished ? listTodos(trip) : [],
   };
 }
 
@@ -44,7 +66,7 @@ export async function getMyTrips() {
   const userId = await getUserId();
   const memberships = await db.tripMember.findMany({
     where: { userId },
-    include: { trip: { include: tripParts } },
+    include: { trip: { include: getTripParts(userId) } },
     orderBy: { trip: { createdAt: "desc" } },
   });
 
