@@ -1,32 +1,49 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HeaderLink } from "@/components/layout/header-link";
-import { PageHeader } from "@/components/layout/page-header";
 import { SiteHeader } from "@/components/layout/site-header";
-import { getButtonClass } from "@/components/ui/button";
 import { AccountLink } from "@/features/auth/account-link";
-import { cn } from "@/lib/cn";
+import { FeatureList } from "@/features/home/feature-list";
+import { FlightHero } from "@/features/home/flight-hero";
+import { HomeFooter } from "@/features/home/home-footer";
+import { HowItWorks } from "@/features/home/how-it-works";
+import { LiveDemo } from "@/features/home/live-demo";
+import { Questions } from "@/features/home/questions";
+import { SampleTripList } from "@/features/home/sample-trip-list";
+
+export const metadata: Metadata = {
+  title: "TripCircle | Plan group trips with your friends",
+  description:
+    "A free trip planner for groups: one map, votes, tickets, packing lists and photos in one place.",
+};
 
 export default function HomePage() {
   return (
     <>
-      <SiteHeader href="/">
+      <SiteHeader href="/" isOnPhoto>
         <nav aria-label="Pages" className="flex gap-5">
-          <HeaderLink href="/explore">Explore trips</HeaderLink>
+          <span className="hidden gap-5 lg:flex">
+            <HeaderLink href="#how-it-works">How it works</HeaderLink>
+            <HeaderLink href="#features">Features</HeaderLink>
+            <HeaderLink href="#questions">Questions</HeaderLink>
+          </span>
+          <HeaderLink href="/explore">
+            Explore<span className="hidden sm:inline">&nbsp;trips</span>
+          </HeaderLink>
           <Suspense>
             <AccountLink />
           </Suspense>
         </nav>
       </SiteHeader>
-      <main className="mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6">
-        <PageHeader
-          title="Plan group trips with your friends"
-          description="Put every place on one map, sort them into days, and decide together."
-        />
-        <Link href="/signup" className={cn(getButtonClass("dark"), "mt-8")}>
-          Start a trip
-        </Link>
+      <main className="grid grid-cols-1 gap-24 pb-24 text-lg md:gap-32 md:pb-32">
+        <FlightHero />
+        <HowItWorks />
+        <FeatureList />
+        <LiveDemo />
+        <SampleTripList />
+        <Questions />
       </main>
+      <HomeFooter />
     </>
   );
 }
