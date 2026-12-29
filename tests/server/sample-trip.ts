@@ -42,6 +42,7 @@ const everything = {
     orderBy: { id: "asc" },
   },
   bookings: { orderBy: { id: "asc" } },
+  packing: { include: { ticks: true }, orderBy: { id: "asc" } },
 } satisfies Prisma.TripInclude;
 
 export const hotel = {
@@ -90,6 +91,7 @@ export function addTrip() {
           addedById: people.owner,
         },
       },
+      packing: { create: { text: "Speaker" } },
       polls: {
         create: {
           question: "Which beach?",

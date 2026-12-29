@@ -3,7 +3,12 @@
 import { z } from "zod";
 import { makeNewLink } from "@/features/friends/new-link";
 import { tellFriends } from "@/features/live/tell-friends";
-import { changeTrip, type Transaction } from "@/features/trips/change-trip";
+import { returnItemsToEveryone } from "@/features/packing/return-items";
+import {
+  changeTrip,
+  lockTrip,
+  type Transaction,
+} from "@/features/trips/change-trip";
 import { getMember, getOwnerProblem } from "@/features/trips/trip-access";
 import { db } from "@/lib/db";
 import { friendRoleNames, roleNames, type FriendRole } from "@/lib/roles";
@@ -57,6 +62,7 @@ export async function removeFriend(tripId: string, friendId: string) {
     await tx.tripMember.delete({
       where: { tripId_userId: { tripId, userId } },
     });
+    await returnItemsToEveryone(tx, tripId, userId);
     for (const role of friendRoleNames) await makeNewLink(tx, tripId, role);
     return { news: `removed ${friend.person.name}` };
   });
@@ -68,8 +74,12 @@ export async function leaveTrip(tripId: string) {
   if (member.role === "OWNER") return "This is your trip. You can delete it.";
 
   const { userId } = member;
-  await db.tripMember.delete({
-    where: { tripId_userId: { tripId, userId } },
+  await db.$transaction(async (tx) => {
+    await lockTrip(tx, tripId);
+    await tx.tripMember.delete({
+      where: { tripId_userId: { tripId, userId } },
+    });
+    await returnItemsToEveryone(tx, tripId, userId);
+    await tellFriends(tx, { tripId, userId, news: "left the trip" });
   });
-  await tellFriends(db, { tripId, userId, news: "left the trip" });
 }
