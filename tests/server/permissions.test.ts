@@ -4,7 +4,7 @@ import {
   movePlace,
   updatePlace,
 } from "@/features/places/place-actions";
-import { renameDay, setDayCount } from "@/features/plan/day-actions";
+import { addDay, removeDay, renameDay } from "@/features/plan/day-actions";
 import { getTripPlan } from "@/features/plan/plan-queries";
 import { deleteTrip, updateTrip } from "@/features/trips/trip-actions";
 import { getMyTrips } from "@/features/trips/trip-queries";
@@ -36,7 +36,8 @@ const changesForPlanners: Record<string, Change> = {
     movePlace(id, { placeId: places[0].id, dayNumber: 2, index: 0 }),
   deletePlace: ({ id, places }) => deletePlace(id, places[0].id),
   renameDay: ({ id }) => renameDay(id, 1, "Beaches"),
-  setDayCount: ({ id }) => setDayCount(id, 3),
+  addDay: ({ id }) => addDay(id),
+  removeDay: ({ id }) => removeDay(id, 2),
 };
 
 const changesForTheOwner: Record<string, Change> = {

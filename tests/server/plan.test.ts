@@ -6,7 +6,7 @@ import {
 } from "@/features/places/place-actions";
 import { maxPlacesPerTrip } from "@/features/places/place-schema";
 import { countSearch, maxSearchesPerDay } from "@/features/places/search-limit";
-import { renameDay, setDayCount } from "@/features/plan/day-actions";
+import { addDay, removeDay, renameDay } from "@/features/plan/day-actions";
 import { updateTrip } from "@/features/trips/trip-actions";
 import { getMyTrips } from "@/features/trips/trip-queries";
 import { db } from "@/lib/db";
@@ -41,6 +41,15 @@ async function findPlaceId(name: string) {
     where: { tripId: trip.id, name },
   });
   return place.id;
+}
+
+function openConnections(count: number) {
+  return Promise.all(
+    Array.from(
+      { length: count },
+      () => db.$queryRaw`SELECT 1 FROM pg_sleep(0.1)`,
+    ),
+  );
 }
 
 beforeAll(addPeople);
@@ -85,6 +94,7 @@ test("a new day in the form puts the place at the end of that day", async () => 
 test("many moves at once keep every place exactly once", async () => {
   for (const name of ["Fort", "Market", "Church"]) await add(name, 1);
   const { places } = (await readTrip(trip.id))!;
+  await openConnections(places.length);
 
   await Promise.all(
     places.map(({ id }) =>
@@ -102,7 +112,7 @@ test("a shorter trip keeps the places of removed days as ideas", async () => {
   await add("Market", 2);
   await renameDay(trip.id, 2, "Shopping");
 
-  await setDayCount(trip.id, 1);
+  await removeDay(trip.id, 2);
   expect(await readPlaces()).toEqual(["0 Museum", "0 Market", "1 Baga Beach"]);
   expect((await readTrip(trip.id))?.days).toEqual([]);
   expect((await getMyTrips()).otherTrips[0].placeCount).toBe(1);
@@ -120,16 +130,37 @@ test("the dates decide how many days a trip has", async () => {
   const fiveDays = { startDate: "2030-01-08", endDate: "2030-01-12" };
   await updateTrip(trip.id, { name: "Goa", ...fiveDays });
 
-  expect(await setDayCount(trip.id, 6)).toBe(
-    "The dates of the trip decide how many days it has.",
-  );
+  const datesDecide = "The dates of the trip decide how many days it has.";
+  expect(await addDay(trip.id)).toBe(datesDecide);
+  expect(await removeDay(trip.id, 5)).toBe(datesDecide);
   expect((await readTrip(trip.id))?.dayCount).toBe(5);
 });
 
-test.each([0, 31, 1.5])("refuses a trip of %s days", async (count) => {
-  expect(await setDayCount(trip.id, count)).toBe(
-    "A trip can have 1 to 30 days.",
+test("a trip has 1 to 30 days", async () => {
+  const outOfRange = "A trip can have 1 to 30 days.";
+
+  await db.trip.update({ where: { id: trip.id }, data: { dayCount: 30 } });
+  expect(await addDay(trip.id)).toBe(outOfRange);
+  await db.trip.update({ where: { id: trip.id }, data: { dayCount: 1 } });
+  expect(await removeDay(trip.id, 1)).toBe(outOfRange);
+});
+
+test("an old screen can't remove days that were added later", async () => {
+  for (let day = 3; day <= 5; day++) await addDay(trip.id);
+  await renameDay(trip.id, 5, "Palace");
+  await add("Mysore Palace", 5);
+
+  expect(await removeDay(trip.id, 2)).toBe(
+    "The days have just changed. Please look again.",
   );
+  expect(await addDay(trip.id)).toBeUndefined();
+
+  const saved = await readTrip(trip.id);
+  expect(saved).toMatchObject({
+    dayCount: 6,
+    days: [{ dayNumber: 5, title: "Palace" }],
+  });
+  expect(await readPlaces()).toContain("5 Mysore Palace");
 });
 
 test("nothing can go to a day that isn't there", async () => {

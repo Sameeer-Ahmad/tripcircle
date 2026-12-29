@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { setDayCount } from "@/features/plan/day-actions";
+import { addDay, removeDay } from "@/features/plan/day-actions";
 import { useSave } from "@/hooks/use-save";
 import { useToast } from "@/hooks/use-toast";
 import { useTripPlan } from "@/hooks/use-trip-plan";
@@ -19,7 +19,7 @@ export function DayCountButtons() {
 
   function removeLastDay() {
     const hasPlaces = getPlacesOfDay(places, dayCount).length > 0;
-    save(() => setDayCount(id, dayCount - 1), {
+    save(() => removeDay(id, dayCount), {
       onSaved: () => {
         if (hasPlaces)
           showToast({ message: "Its places are now in Ideas for later" });
@@ -33,7 +33,7 @@ export function DayCountButtons() {
         <Button
           variant="outline"
           disabled={isSaving}
-          onClick={() => save(() => setDayCount(id, dayCount + 1))}
+          onClick={() => save(() => addDay(id))}
         >
           <Plus className="size-5" aria-hidden />
           Add a day

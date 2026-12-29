@@ -2,6 +2,7 @@ import {
   closestCenter,
   pointerWithin,
   type CollisionDetection,
+  type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { getPlacesOfDay, type PlaceMove } from "@/lib/place-order";
 
@@ -11,16 +12,39 @@ export function getDayDropId(dayNumber: number) {
   return `${dayDropStart}${dayNumber}`;
 }
 
-function isDayDropId(id: string) {
-  return id.startsWith(dayDropStart);
+export function isDayDropId(id: UniqueIdentifier) {
+  return String(id).startsWith(dayDropStart);
+}
+
+type Rects = Parameters<CollisionDetection>[0]["droppableRects"];
+
+function findPlaceBelow(
+  rects: Rects,
+  dayId: UniqueIdentifier,
+  pointerY: number,
+) {
+  const dayBottom = rects.get(dayId)?.bottom ?? pointerY;
+  const placesBelow = [...rects]
+    .filter(([id]) => !isDayDropId(id))
+    .map(([id, { top }]) => ({ id, top }))
+    .filter(({ top }) => top > pointerY && top < dayBottom);
+  return placesBelow.toSorted((a, b) => a.top - b.top).at(0);
 }
 
 export const findDropTarget: CollisionDetection = (options) => {
-  if (!options.pointerCoordinates) return closestCenter(options);
+  const { pointerCoordinates, droppableRects } = options;
+  if (!pointerCoordinates) return closestCenter(options);
 
   const targets = pointerWithin(options);
-  const placeTargets = targets.filter(({ id }) => !isDayDropId(String(id)));
-  return placeTargets.length ? placeTargets : targets;
+  const placeTargets = targets.filter(({ id }) => !isDayDropId(id));
+  if (placeTargets.length || !targets.length) return placeTargets;
+
+  const placeBelow = findPlaceBelow(
+    droppableRects,
+    targets[0].id,
+    pointerCoordinates.y,
+  );
+  return placeBelow ? [{ id: placeBelow.id }] : targets;
 };
 
 type DraggedPlace = { id: string; dayNumber: number };

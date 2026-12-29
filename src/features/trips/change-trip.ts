@@ -16,6 +16,6 @@ export async function changeTrip(
     return change(tx, trip.dayCount);
   });
 
-  if (problem) return problem;
   refresh();
+  if (problem) return problem;
 }

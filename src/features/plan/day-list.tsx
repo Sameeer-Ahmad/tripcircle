@@ -13,6 +13,7 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useState } from "react";
 import { PlaceSummary } from "@/features/places/place-summary";
 import { DaySection } from "@/features/plan/day-section";
+import { getDragMessages } from "@/features/plan/drag-messages";
 import { findDropTarget, getMove } from "@/features/plan/drop-target";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
@@ -48,6 +49,7 @@ export function DayList() {
     <DndContext
       id="trip-days"
       sensors={sensors}
+      accessibility={{ announcements: getDragMessages(places) }}
       collisionDetection={findDropTarget}
       onDragStart={({ active }) => setDraggedId(String(active.id))}
       onDragCancel={() => setDraggedId(undefined)}

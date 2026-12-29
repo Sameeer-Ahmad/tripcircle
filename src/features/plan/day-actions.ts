@@ -2,17 +2,17 @@
 
 import { z } from "zod";
 import { clearExtraDays } from "@/features/plan/extra-days";
-import { changeTrip } from "@/features/trips/change-trip";
+import { changeTrip, type Transaction } from "@/features/trips/change-trip";
 import { getEditProblem } from "@/features/trips/trip-access";
 import { maxNameLength } from "@/lib/text";
 import { maxTripDays } from "@/lib/trips";
+
+const daysHaveChanged = "The days have just changed. Please look again.";
 
 const titleSchema = z
   .string()
   .trim()
   .max(maxNameLength, "Use a shorter title.");
-
-const dayCountSchema = z.int().min(1).max(maxTripDays);
 
 export async function renameDay(
   tripId: string,
@@ -36,21 +36,32 @@ export async function renameDay(
   });
 }
 
-export async function setDayCount(tripId: string, newCount: number) {
+async function saveDayCount(tx: Transaction, tripId: string, dayCount: number) {
+  if (dayCount < 1 || dayCount > maxTripDays)
+    return `A trip can have 1 to ${maxTripDays} days.`;
+
+  const trip = await tx.trip.findUniqueOrThrow({ where: { id: tripId } });
+  if (trip.endDate) return "The dates of the trip decide how many days it has.";
+
+  await tx.trip.update({ where: { id: tripId }, data: { dayCount } });
+  await clearExtraDays(tx, tripId, dayCount);
+}
+
+export async function addDay(tripId: string) {
   const notAllowed = await getEditProblem(tripId);
   if (notAllowed) return notAllowed;
-  const dayCount = dayCountSchema.safeParse(newCount);
-  if (!dayCount.success) return `A trip can have 1 to ${maxTripDays} days.`;
 
-  return changeTrip(tripId, async (tx) => {
-    const trip = await tx.trip.findUniqueOrThrow({ where: { id: tripId } });
-    if (trip.endDate)
-      return "The dates of the trip decide how many days it has.";
+  return changeTrip(tripId, (tx, dayCount) =>
+    saveDayCount(tx, tripId, dayCount + 1),
+  );
+}
 
-    await tx.trip.update({
-      where: { id: tripId },
-      data: { dayCount: dayCount.data },
-    });
-    await clearExtraDays(tx, tripId, dayCount.data);
+export async function removeDay(tripId: string, dayNumber: number) {
+  const notAllowed = await getEditProblem(tripId);
+  if (notAllowed) return notAllowed;
+
+  return changeTrip(tripId, async (tx, dayCount) => {
+    if (dayNumber !== dayCount) return daysHaveChanged;
+    return saveDayCount(tx, tripId, dayCount - 1);
   });
 }
