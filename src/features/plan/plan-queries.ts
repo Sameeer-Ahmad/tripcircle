@@ -1,7 +1,7 @@
 import { listFriends } from "@/features/friends/friend-list";
 import { getMember } from "@/features/trips/trip-access";
 import type { Prisma } from "@/generated/prisma/client";
-import { formatDates, getToday } from "@/lib/dates";
+import { formatDates, getToday, toDateInput } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { getRoads, type Road } from "@/lib/roads";
 import { canEditTrip } from "@/lib/roles";
@@ -45,6 +45,7 @@ export function toPlan(trip: TripWithPlan) {
     name: trip.name,
     cover: getCover(trip),
     dates: formatDates(trip.startDate, trip.endDate),
+    startDate: toDateInput(trip.startDate),
     hasEndDate: trip.endDate !== null,
     isPublic: trip.isPublic,
     days: listTripDays(trip),

@@ -16,7 +16,7 @@ export function SavedThings() {
         <Card
           photo="/photos/covers/beach.jpg"
           title="Your trips"
-          text="Dates, places, notes, votes, bookings and their papers, and packing lists."
+          text="Dates, the days you are free, places, notes, votes, bookings and their papers, and packing lists."
           className="bg-white md:col-span-7"
         />
         <Card

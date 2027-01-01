@@ -48,15 +48,25 @@ model Person {
 }
 
 model TripMember {
-  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  tripId   String   @db.Uuid
-  person   Person   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId   String   @db.Uuid
+  trip     Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tripId   String    @db.Uuid
+  person   Person    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String    @db.Uuid
   role     Role
-  joinedAt DateTime @default(now())
+  joinedAt DateTime  @default(now())
+  freeDays FreeDay[]
 
   @@id([tripId, userId])
   @@index([userId])
+}
+
+model FreeDay {
+  member TripMember @relation(fields: [tripId, userId], references: [tripId, userId], onDelete: Cascade)
+  tripId String     @db.Uuid
+  userId String     @db.Uuid
+  day    DateTime   @db.Date
+
+  @@id([tripId, userId, day])
 }
 
 model Invite {

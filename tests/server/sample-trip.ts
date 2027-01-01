@@ -39,7 +39,10 @@ export async function removePeople() {
 }
 
 const everything = {
-  members: { orderBy: { userId: "asc" } },
+  members: {
+    include: { freeDays: { orderBy: { day: "asc" } } },
+    orderBy: { userId: "asc" },
+  },
   invites: { orderBy: { role: "asc" } },
   days: { orderBy: { dayNumber: "asc" } },
   places: { orderBy: [{ dayNumber: "asc" }, { position: "asc" }] },

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { PhotoStub } from "@/components/ui/photo-stub";
 import { TripFacts } from "@/features/plan/trip-facts";
 import { ShareButton } from "@/features/public-trips/share-button";
@@ -7,7 +8,8 @@ import { useTripPlan } from "@/hooks/use-trip-plan";
 import { formatCountdown } from "@/lib/trips";
 
 export function TripCover() {
-  const { name, dates, daysToGo, cover, isOwner } = useTripPlan();
+  const { id, name, startDate, dates, daysToGo, cover, isOwner, canEdit } =
+    useTripPlan();
 
   return (
     <header className="ticket-down sm:ticket flex flex-col rounded-3xl bg-white [--tear:7.5rem] sm:flex-row sm:[--tear:14rem]">
@@ -25,6 +27,14 @@ export function TripCover() {
         </h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="text-lg font-semibold">{dates}</p>
+          {!startDate && canEdit && (
+            <Link
+              href={`/trips/${id}/votes`}
+              className="bg-sun/45 hover:bg-sun inline-flex min-h-9 items-center rounded-full px-3 text-sm font-bold"
+            >
+              Find dates together
+            </Link>
+          )}
           {daysToGo !== undefined && (
             <p className="bg-action rounded-full px-3 py-0.5 text-sm font-bold text-white">
               {formatCountdown(daysToGo)}

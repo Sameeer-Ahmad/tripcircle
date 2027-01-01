@@ -15,7 +15,7 @@ import { coverPlaces, getCover, getDaysToGo, isFinished } from "@/lib/trips";
 
 const isPlanned = { dayNumber: { not: ideasDay } };
 
-function getTripParts(userId: string) {
+function getTripParts(userId: string, today: Date) {
   return {
     polls: { where: { isClosed: false, votes: { none: { userId } } } },
     packing: {
@@ -24,7 +24,13 @@ function getTripParts(userId: string) {
         OR: [{ broughtById: null }, { broughtById: userId }],
       },
     },
-    members: { include: { person: true }, orderBy: { joinedAt: "asc" } },
+    members: {
+      include: {
+        person: true,
+        freeDays: { where: { day: { gte: today } }, take: 1 },
+      },
+      orderBy: { joinedAt: "asc" },
+    },
     places: coverPlaces,
     _count: { select: { places: { where: isPlanned } } },
   } satisfies Prisma.TripInclude;
@@ -34,8 +40,24 @@ type TripWithParts = Prisma.TripGetPayload<{
   include: ReturnType<typeof getTripParts>;
 }>;
 
-function listTodos({ polls, packing }: TripWithParts) {
+function isAskedForFreeDays(
+  { startDate, members }: TripWithParts,
+  userId: string,
+) {
+  const answers = members.filter(({ freeDays }) => freeDays.length > 0);
+  const hasAnswered = answers.some((member) => member.userId === userId);
+  return !startDate && answers.length > 0 && !hasAnswered;
+}
+
+function listTodos(trip: TripWithParts, userId: string) {
+  const { polls, packing } = trip;
+
   return [
+    {
+      path: "votes",
+      count: Number(isAskedForFreeDays(trip, userId)),
+      text: "Mark your free days",
+    },
     {
       path: "votes",
       count: polls.length,
@@ -68,7 +90,7 @@ function toTripCard(trip: TripWithParts, member: TripMember, today: Date) {
     placeCount: trip._count.places,
     daysToGo: getDaysToGo(trip, today),
     friends: listFriends(trip.members, userId),
-    todos: canEditTrip(role) && !finished ? listTodos(trip) : [],
+    todos: canEditTrip(role) && !finished ? listTodos(trip, userId) : [],
   };
 }
 
@@ -76,13 +98,13 @@ export type TripCardInfo = ReturnType<typeof toTripCard>;
 
 export async function getMyTrips() {
   const userId = await getUserId();
+  const today = getToday();
   const memberships = await db.tripMember.findMany({
     where: { userId },
-    include: { trip: { include: getTripParts(userId) } },
+    include: { trip: { include: getTripParts(userId, today) } },
     orderBy: { trip: { createdAt: "desc" } },
   });
 
-  const today = getToday();
   const trips = memberships.map(({ trip, ...member }) =>
     toTripCard(trip, member, today),
   );

@@ -40,6 +40,30 @@ export function formatShortDate(date: Date) {
   return shortDate.format(date).replace(",", "");
 }
 
+const monthName = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatMonth(month: Date) {
+  return monthName.format(month);
+}
+
+export function addMonths(date: Date, months: number) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months));
+}
+
+export function listMonthDays(month: Date) {
+  const firstDay = addMonths(month, 0);
+  const dayCount = countDays(firstDay, addMonths(month, 1));
+  const emptyCells = (firstDay.getUTCDay() + 6) % 7;
+  const days = Array.from({ length: dayCount }, (_, index) =>
+    addDays(firstDay, index),
+  );
+  return { emptyCells, days };
+}
+
 export function toDateInput(date: Date | null) {
   return date?.toISOString().slice(0, 10) ?? "";
 }
