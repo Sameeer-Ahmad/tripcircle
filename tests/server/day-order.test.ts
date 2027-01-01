@@ -123,6 +123,31 @@ test("doesn't save an order when a place came or went", async () => {
   expect(await readNames()).toEqual(["70", "72", "71"]);
 });
 
+test("a friend's change while sorting is never lost", async () => {
+  await addPlaces([70], [75], [71], [74], [72]);
+  const oldDay = await readDay();
+  const friendSaves = (data: { time?: string; longitude?: number }) =>
+    jest.mocked(getDriveTimes).mockImplementationOnce(async (stops) => {
+      await db.place.update({ where: { id: oldDay[1].id }, data });
+      return guessDriveTimes(stops);
+    });
+
+  for (const change of [{ time: "13:00" }, { longitude: 80 }]) {
+    friendSaves(change);
+    expect(await sortDay(trip.id, dayTwo)).toBe(
+      "This day has just changed. Please try again.",
+    );
+    expect(await readDay()).toEqual(oldDay);
+  }
+});
+
+test("a sort counts as many searches as it costs", async () => {
+  await addPlaces([70], [75], [71], [74], [72]);
+  await sortDay(trip.id, dayTwo);
+  const person = await db.person.findUnique({ where: { id: people.owner } });
+  expect(person?.searchCount).toBe(13);
+});
+
 test("a day with too many places is refused before asking for roads", async () => {
   const places = Array.from({ length: maxPlacesToSort + 1 }, (_, index) => [
     70 + index,
