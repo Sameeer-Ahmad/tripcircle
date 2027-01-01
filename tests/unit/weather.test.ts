@@ -20,20 +20,22 @@ function getQuestion() {
   return { host: url.host, latitude, longitude, start_date, end_date };
 }
 
+function answerWith(missingFacts: Record<string, null[]> = {}) {
+  const daily = {
+    weather_code: [3],
+    temperature_2m_min: [21.4],
+    temperature_2m_max: [30.6],
+    precipitation_sum: [0],
+    sunshine_duration: [36000],
+    daylight_duration: [40000],
+    ...missingFacts,
+  };
+  askService.mockResolvedValue({ ok: true, json: async () => ({ daily }) });
+}
+
 beforeEach(() => {
-  askService.mockReset().mockResolvedValue({
-    ok: true,
-    json: async () => ({
-      daily: {
-        weather_code: [3],
-        temperature_2m_min: [21.4],
-        temperature_2m_max: [30.6],
-        precipitation_sum: [0],
-        sunshine_duration: [36000],
-        daylight_duration: [40000],
-      },
-    }),
-  });
+  askService.mockReset();
+  answerWith();
 });
 
 test("names a day by its rain and sunshine", () => {
@@ -82,6 +84,14 @@ test("has nothing for past days and for trips after more than a year", async () 
   expect(await getWeather(baga, inDays(-1))).toBeUndefined();
   expect(await getWeather(baga, inDays(400))).toBeUndefined();
   expect(askService).not.toHaveBeenCalled();
+});
+
+test("shows nothing when the service doesn't know a day yet", async () => {
+  answerWith({ temperature_2m_min: [null], temperature_2m_max: [null] });
+  expect(await getWeather(baga, inDays(14))).toBeUndefined();
+
+  answerWith({ sunshine_duration: [null] });
+  expect(await getWeather(baga, inDays(14))).toBeUndefined();
 });
 
 test("the plan works without the weather service", async () => {

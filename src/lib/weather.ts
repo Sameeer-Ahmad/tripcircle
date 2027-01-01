@@ -42,7 +42,7 @@ async function askWeather(
   longitude: string,
   date: string,
   isLastYear: boolean,
-): Promise<Weather> {
+): Promise<Weather | undefined> {
   "use cache: remote";
   if (isLastYear) cacheLife("days");
   else cacheLife("hours");
@@ -62,6 +62,9 @@ async function askWeather(
   if (!response.ok) throw new Error(`Weather failed: ${response.status}`);
 
   const { daily }: WeatherResponse = await response.json();
+  const isIncomplete = Object.values(daily).some(([fact]) => fact === null);
+  if (isIncomplete) return undefined;
+
   return {
     sky: getSky({
       code: daily.weather_code[0],
