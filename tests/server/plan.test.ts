@@ -8,9 +8,11 @@ import {
 import { maxPlacesPerTrip } from "@/features/places/place-schema";
 import { countSearch, maxSearchesPerDay } from "@/features/places/search-limit";
 import { addDay, removeDay, renameDay } from "@/features/plan/day-actions";
+import { getTripPlan, getTripWeather } from "@/features/plan/plan-queries";
 import { updateTrip } from "@/features/trips/trip-actions";
 import { getMyTrips } from "@/features/trips/trip-queries";
 import { db } from "@/lib/db";
+import { getWeather } from "@/lib/weather";
 import {
   addPeople,
   addTrip,
@@ -26,6 +28,10 @@ import {
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
 jest.mock("next/server", () => ({ after: jest.fn() }));
 jest.mock("@/features/auth/session");
+jest.mock("@/lib/weather", () => ({
+  ...jest.requireActual("@/lib/weather"),
+  getWeather: jest.fn(),
+}));
 
 let trip: SampleTrip;
 
@@ -228,4 +234,24 @@ test("stops the searches of one person until the next day", async () => {
 
 test("somebody without a trip can't search", async () => {
   expect(await countSearch(randomUUID())).toEqual({ canSearch: false });
+});
+
+test("asks for the weather at the first place of each day", async () => {
+  const sunny = { sky: "sunny", low: 21, high: 31, isLastYear: false } as const;
+  jest.mocked(getWeather).mockReset().mockResolvedValue(sunny);
+  const readWeather = async () => getTripWeather((await getTripPlan(trip.id))!);
+
+  expect(await readWeather()).toEqual([undefined, undefined]);
+  expect(getWeather).not.toHaveBeenCalled();
+
+  await db.trip.update({
+    where: { id: trip.id },
+    data: { startDate: new Date("2027-12-31") },
+  });
+  expect(await readWeather()).toEqual([sunny, undefined]);
+  expect(getWeather).toHaveBeenCalledTimes(1);
+  expect(getWeather).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "Baga Beach" }),
+    new Date("2027-12-31"),
+  );
 });

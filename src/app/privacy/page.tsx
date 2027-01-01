@@ -16,7 +16,7 @@ const services = [
   },
   {
     name: "Vercel",
-    job: "Sends you the pages and saves your changes. It can see your internet address. It keeps the places you search for and the roads of a day for up to a week, without your name.",
+    job: "Sends you the pages and saves your changes. It can see your internet address. It keeps the places you search for and the roads and weather of a day for up to a week, without your name.",
   },
   {
     name: "Gmail",
@@ -25,6 +25,10 @@ const services = [
   {
     name: "Geoapify",
     job: "Finds places and roads. It gets the words you search for and the stops of a day, but not your name.",
+  },
+  {
+    name: "Open-Meteo",
+    job: "Knows the weather. It gets the spot of the first place of a day and the date, but not your name.",
   },
   {
     name: "Wikipedia",

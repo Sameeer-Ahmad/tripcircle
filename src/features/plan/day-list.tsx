@@ -15,6 +15,7 @@ import { PlaceSummary } from "@/features/places/place-summary";
 import { DaySection } from "@/features/plan/day-section";
 import { getDragMessages } from "@/features/plan/drag-messages";
 import { findDropTarget, getMove } from "@/features/plan/drop-target";
+import { WeatherCredit } from "@/features/plan/weather-credit";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
 import { getPlacesOfDay } from "@/lib/place-order";
@@ -63,6 +64,7 @@ export function DayList() {
             places={getPlacesOfDay(places, day.dayNumber)}
           />
         ))}
+        <WeatherCredit />
       </div>
       <DragOverlay>
         {draggedPlace && (

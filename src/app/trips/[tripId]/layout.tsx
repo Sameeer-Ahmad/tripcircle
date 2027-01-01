@@ -6,7 +6,11 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FriendsBar } from "@/features/friends/friends-bar";
 import { addMissingPhotos } from "@/features/places/add-missing-photos";
-import { getDayRoutes, getTripPlan } from "@/features/plan/plan-queries";
+import {
+  getDayRoutes,
+  getTripPlan,
+  getTripWeather,
+} from "@/features/plan/plan-queries";
 import { TripPanels } from "@/features/plan/trip-panels";
 import { TripProvider } from "@/features/plan/trip-provider";
 
@@ -31,7 +35,12 @@ async function Trip({ params, children }: TripLayoutProps) {
   after(() => addMissingPhotos(tripId));
 
   return (
-    <TripProvider key={plan.id} plan={plan} dayRoutes={getDayRoutes(plan)}>
+    <TripProvider
+      key={plan.id}
+      plan={plan}
+      dayRoutes={getDayRoutes(plan)}
+      weather={getTripWeather(plan)}
+    >
       <SiteHeader href="/trips" isWide>
         <FriendsBar />
       </SiteHeader>
