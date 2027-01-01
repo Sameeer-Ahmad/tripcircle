@@ -130,3 +130,12 @@ test("My trips asks for your days when a friend has answered", async () => {
   await updateTrip(trip.id, { name: "Goa", ...dates });
   expect(await readTodos()).not.toContain(question);
 });
+
+test("My trips doesn't ask because of a friend who only looks", async () => {
+  logIn("helper");
+  await saveFreeDays(trip.id, [getDay(3)]);
+  logIn("owner");
+  await changeRole(trip.id, people.helper, "VIEWER");
+
+  expect(await readTodos()).not.toContain("Mark your free days");
+});

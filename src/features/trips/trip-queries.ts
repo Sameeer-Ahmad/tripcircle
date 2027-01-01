@@ -44,7 +44,9 @@ function isAskedForFreeDays(
   { startDate, members }: TripWithParts,
   userId: string,
 ) {
-  const answers = members.filter(({ freeDays }) => freeDays.length > 0);
+  const answers = members.filter(
+    ({ role, freeDays }) => canEditTrip(role) && freeDays.length > 0,
+  );
   const hasAnswered = answers.some((member) => member.userId === userId);
   return !startDate && answers.length > 0 && !hasAnswered;
 }

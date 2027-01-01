@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StubNumber } from "@/components/ui/stub-number";
 import { Ticket } from "@/components/ui/ticket";
@@ -44,6 +44,15 @@ export function FreeDays({ savedDays, today }: FreeDaysProps) {
     );
   }
 
+  function saveMyDays(days: string[]) {
+    save(() => saveFreeDays(id, days), {
+      onSaved: () =>
+        startTransition(() =>
+          setNewDays((latest) => (latest === days ? undefined : latest)),
+        ),
+    });
+  }
+
   return (
     <section aria-label="When can everyone go?">
       <Ticket
@@ -80,18 +89,15 @@ export function FreeDays({ savedDays, today }: FreeDaysProps) {
               onToggle={canEdit ? toggleDay : undefined}
             />
             {newDays && (
-              <Button
-                disabled={isSaving}
-                onClick={() =>
-                  save(() => saveFreeDays(id, newDays), {
-                    onSaved: () => setNewDays(undefined),
-                  })
-                }
-              >
+              <Button disabled={isSaving} onClick={() => saveMyDays(newDays)}>
                 Save my days
               </Button>
             )}
-            <BestDates freeDays={freeDays} planners={planners} />
+            <BestDates
+              freeDays={freeDays}
+              planners={planners}
+              onChosen={() => startTransition(() => setIsLooking(false))}
+            />
             <DayCountButtons />
           </div>
         )}

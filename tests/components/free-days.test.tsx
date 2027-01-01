@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveFreeDays } from "@/features/free-days/free-day-actions";
 import { FreeDays } from "@/features/free-days/free-days";
@@ -55,6 +55,24 @@ test("marks my days and saves them together", async () => {
   ]);
 });
 
+test("a day I tap while saving isn't lost", async () => {
+  let finishSaving = () => {};
+  jest.mocked(saveFreeDays).mockReturnValue(
+    new Promise((resolve) => {
+      finishSaving = () => resolve(undefined);
+    }),
+  );
+  renderInTrip(<FreeDays savedDays={savedDays} today={today} />, { days });
+
+  await userEvent.click(getDay("Sat 16 Jan"));
+  await userEvent.click(screen.getByRole("button", { name: "Save my days" }));
+  await userEvent.click(getDay("Sun 17 Jan"));
+  await act(async () => finishSaving());
+
+  expect(getDay("Sun 17 Jan")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "Save my days" })).toBeEnabled();
+});
+
 test("the owner chooses the dates of the trip", async () => {
   renderInTrip(<FreeDays savedDays={savedDays} today={today} />, { days });
 
@@ -103,4 +121,9 @@ test("a trip with dates shows them until you look for others", async () => {
     screen.getByRole("button", { name: "Look for other dates" }),
   );
   expect(getDay("Sat 16 Jan")).toBeEnabled();
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "Choose Sat 16 Jan to Sun 17 Jan" }),
+  );
+  expect(screen.queryByText("Best dates for 2 days")).toBeNull();
 });

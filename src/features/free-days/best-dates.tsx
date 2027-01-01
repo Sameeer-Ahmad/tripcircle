@@ -11,7 +11,11 @@ import { findBestDates, type FreeDay } from "@/lib/free-days";
 import { joinNames } from "@/lib/people";
 import { formatCount } from "@/lib/text";
 
-type BestDatesProps = { freeDays: FreeDay[]; planners: Friend[] };
+type BestDatesProps = {
+  freeDays: FreeDay[];
+  planners: Friend[];
+  onChosen: () => void;
+};
 
 function formatRange(startDate: string, endDate: string) {
   const firstDay = formatShortDate(new Date(startDate));
@@ -19,7 +23,7 @@ function formatRange(startDate: string, endDate: string) {
   return `${firstDay} to ${formatShortDate(new Date(endDate))}`;
 }
 
-export function BestDates({ freeDays, planners }: BestDatesProps) {
+export function BestDates({ freeDays, planners, onChosen }: BestDatesProps) {
   const { id, name, days, isOwner } = useTripPlan();
   const { isSaving, save } = useSave();
   const tripLength = formatCount(days.length, "day");
@@ -63,7 +67,9 @@ export function BestDates({ freeDays, planners }: BestDatesProps) {
                   aria-label={`Choose ${range}`}
                   disabled={isSaving}
                   onClick={() =>
-                    save(() => updateTrip(id, { name, startDate, endDate }))
+                    save(() => updateTrip(id, { name, startDate, endDate }), {
+                      onSaved: onChosen,
+                    })
                   }
                 >
                   Choose
