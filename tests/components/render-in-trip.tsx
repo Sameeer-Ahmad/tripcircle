@@ -24,6 +24,7 @@ export const plan = {
   name: "Goa with friends",
   cover: "/photos/covers/lake.jpg",
   dates: "No dates yet",
+  startDate: "",
   daysToGo: undefined,
   hasEndDate: false,
   isPublic: false,

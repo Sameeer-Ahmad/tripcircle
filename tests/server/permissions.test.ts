@@ -8,6 +8,7 @@ import {
   deleteBooking,
   updateBooking,
 } from "@/features/bookings/booking-actions";
+import { saveFreeDays } from "@/features/free-days/free-day-actions";
 import { changeRole, removeFriend } from "@/features/friends/friend-actions";
 import { replaceInvite } from "@/features/friends/invite-actions";
 import {
@@ -37,6 +38,7 @@ import {
   createPoll,
   deletePoll,
 } from "@/features/votes/poll-actions";
+import { getToday, toDateInput } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { createFilePath } from "@/lib/file-paths";
 import {
@@ -75,6 +77,7 @@ const changesForPlanners: Record<string, Change> = {
   renameDay: ({ id }) => renameDay(id, 1, "Beaches"),
   addDay: ({ id }) => addDay(id),
   removeDay: ({ id }) => removeDay(id, 2),
+  saveFreeDays: ({ id }) => saveFreeDays(id, [toDateInput(getToday())]),
   createPoll: ({ id }) =>
     createPoll(id, { question: "When?", options: ["May", "June"] }),
   castVote: ({ id, polls }) =>
