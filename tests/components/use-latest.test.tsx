@@ -1,13 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import type { DayRoute } from "@/features/plan/plan-queries";
-import { useDayRoutes } from "@/hooks/use-day-routes";
+import { useLatest } from "@/hooks/use-latest";
 
 const oldRoutes: DayRoute[] = [{ dayNumber: 1, stops: [], roads: [] }];
 const newRoutes: DayRoute[] = [{ dayNumber: 2, stops: [], roads: [] }];
 
 test("keeps the old roads until the new ones are there", async () => {
   const slow = Promise.withResolvers<DayRoute[]>();
-  const { result, rerender } = renderHook(useDayRoutes, {
+  const { result, rerender } = renderHook(useLatest, {
     initialProps: Promise.resolve(oldRoutes),
   });
   await act(async () => {});
@@ -21,7 +21,7 @@ test("keeps the old roads until the new ones are there", async () => {
 
 test("a slow old answer never replaces a newer one", async () => {
   const slow = Promise.withResolvers<DayRoute[]>();
-  const { result, rerender } = renderHook(useDayRoutes, {
+  const { result, rerender } = renderHook(useLatest, {
     initialProps: slow.promise,
   });
   rerender(Promise.resolve(newRoutes));
@@ -30,7 +30,7 @@ test("a slow old answer never replaces a newer one", async () => {
 });
 
 test("the plan stays when the roads can't be loaded", async () => {
-  const { result } = renderHook(useDayRoutes, {
+  const { result } = renderHook(useLatest, {
     initialProps: Promise.reject(new Error("No connection")),
   });
   await act(async () => {});

@@ -37,6 +37,7 @@ export const plan = {
   invites: [],
   photos: [],
   dayRoutes: [],
+  weather: undefined,
   onlineIds: [],
   movePlace: jest.fn(),
 };

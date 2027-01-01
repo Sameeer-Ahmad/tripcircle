@@ -1,9 +1,14 @@
 import { createContext, useContext } from "react";
-import type { DayRoute, TripPlan } from "@/features/plan/plan-queries";
+import type {
+  DayRoute,
+  DayWeather,
+  TripPlan,
+} from "@/features/plan/plan-queries";
 import type { PlaceMove } from "@/lib/place-order";
 
 type TripPlanValue = TripPlan & {
   dayRoutes: DayRoute[] | undefined;
+  weather: DayWeather[] | undefined;
   onlineIds: string[];
   movePlace: (move: PlaceMove) => void;
 };

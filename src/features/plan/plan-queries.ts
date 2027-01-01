@@ -7,8 +7,10 @@ import { getRoads, type Road } from "@/lib/roads";
 import { canEditTrip } from "@/lib/roles";
 import type { Point } from "@/lib/route-line";
 import { getRouteStops } from "@/lib/route-stops";
+import { getPlacesOfDay } from "@/lib/place-order";
 import { listTripDays } from "@/lib/trip-days";
 import { getCover, getDaysToGo } from "@/lib/trips";
+import { getDateOfDay, getWeather, type Weather } from "@/lib/weather";
 
 export const planParts = {
   days: true,
@@ -105,5 +107,21 @@ async function getDayRoute(
 export function getDayRoutes({ days, places }: TripPlan) {
   return Promise.all(
     days.map(({ dayNumber }) => getDayRoute(places, dayNumber)),
+  );
+}
+
+export type DayWeather = Weather | undefined;
+
+export function getTripWeather({
+  startDate,
+  days,
+  places,
+}: TripPlan): Promise<DayWeather[]> {
+  return Promise.all(
+    days.map(async ({ dayNumber }) => {
+      const [firstPlace] = getPlacesOfDay(places, dayNumber);
+      if (!startDate || !firstPlace) return undefined;
+      return getWeather(firstPlace, getDateOfDay(startDate, dayNumber));
+    }),
   );
 }

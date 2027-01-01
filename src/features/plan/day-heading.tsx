@@ -5,6 +5,7 @@ import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { DayTitleForm } from "@/features/plan/day-title-form";
 import { DriveText } from "@/features/plan/drive-text";
+import { WeatherText } from "@/features/plan/weather-text";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { getDayName, ideasDay, type TripDayInfo } from "@/lib/trip-days";
 
@@ -24,6 +25,7 @@ export function DayHeading({ day }: { day: TripDayInfo }) {
           {isIdeas && <span>Not planned yet</span>}
           {!isIdeas && title && <span>{getDayName(dayNumber)}</span>}
           {!isIdeas && <DriveText dayNumber={dayNumber} />}
+          {!isIdeas && <WeatherText dayNumber={dayNumber} />}
         </p>
       </div>
       {canEdit && !isIdeas && (
