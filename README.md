@@ -18,12 +18,13 @@ TripCircle puts all of this in one place. The trip has one plan that belongs to 
 
 Asha, Riya, Aman and Neha want to spend four days in Goa.
 
-1. **Asha creates the trip.** She types a name and the dates, and gets an empty plan with four days.
+1. **Asha creates the trip.** She types a name and chooses four days, and gets an empty plan.
 2. **She invites the others.** She sends them a link. They open it, create a free account and are in the trip.
-3. **They fill the days.** They search for beaches, forts and cafes and drag them into a day. The app draws the road between the stops and shows how long the drive takes.
-4. **They vote.** They can't agree on a beach, so Riya starts a vote and everyone chooses.
-5. **They get ready.** The hotel and train papers go into Bookings, and the packing list says who brings what.
-6. **They share it.** During the trip they add their photos. Afterwards Asha can make the plan public, so other people can copy it for their own trip.
+3. **They find the dates.** Everyone marks the days they are free. The app shows the dates that suit most people, and Asha chooses one.
+4. **They fill the days.** They search for beaches, forts and cafes and drag them into a day. The app draws the road between the stops and shows how long the drive takes. One click puts a day in the order with the shortest drive.
+5. **They vote.** They can't agree on a beach, so Riya starts a vote and everyone chooses.
+6. **They get ready.** The hotel and train papers go into Bookings, and the packing list says who brings what. Each day shows its weather, so they know what to pack.
+7. **They share it.** During the trip they add their photos. Afterwards Asha can make the plan public, so other people can copy it for their own trip.
 
 ## What's inside
 
@@ -68,13 +69,13 @@ Asha, Riya, Aman and Neha want to spend four days in Goa.
 
 The person who creates a trip is the owner. For each friend, the owner chooses between helping and only looking, and can change that or remove the friend later.
 
-|                                              | Owner | Helper | Viewer |
-| -------------------------------------------- | :---: | :----: | :----: |
-| See the plan, votes, packing list and photos |  Yes  |  Yes   |  Yes   |
-| Change places, vote, pack and add photos     |  Yes  |  Yes   |   No   |
-| Open bookings and papers                     |  Yes  |  Yes   |   No   |
-| Invite, change or remove friends             |  Yes  |   No   |   No   |
-| Change the dates, share or delete the trip   |  Yes  |   No   |   No   |
+|                                                          | Owner | Helper | Viewer |
+| -------------------------------------------------------- | :---: | :----: | :----: |
+| See the plan, votes, packing list and photos             |  Yes  |  Yes   |  Yes   |
+| Mark free days, change places, vote, pack and add photos |  Yes  |  Yes   |   No   |
+| Open bookings and papers                                 |  Yes  |  Yes   |   No   |
+| Invite, change or remove friends                         |  Yes  |   No   |   No   |
+| Change the dates, share or delete the trip               |  Yes  |   No   |   No   |
 
 Every trip starts private. If the owner makes it public, visitors see the places and notes, and only the photos that were chosen for it. They never see bookings, votes or the packing list.
 
@@ -88,8 +89,9 @@ Every trip starts private. If the owner makes it public, visitors see the places
 | Login, live, files | Supabase                     | Accounts, live messages between friends, and private storage for files     |
 | Map                | MapLibre, OpenFreeMap        | A free map in our own colours                                              |
 | Places and roads   | Geoapify                     | Finds places and works out roads and driving times                         |
+| Weather            | Open-Meteo                   | The forecast, or last year's weather for a trip that is far away           |
 | Photos of places   | Wikipedia, Wikimedia Commons | Gives a new place a real photo                                             |
-| Tests              | Jest, React Testing Library  | More than 450 tests                                                        |
+| Tests              | Jest, React Testing Library  | More than 500 tests                                                        |
 | Hosting            | Vercel                       | Runs in Mumbai, in the same region as the database                         |
 
 ### What happens when a friend moves a place
@@ -114,7 +116,8 @@ If saving fails, the place goes back on Riya's screen and she sees why.
 ### The hard parts
 
 - **Two friends change the plan at the same moment.** The server locks the trip while it saves one change, so the second one waits and the order of the places stays right.
-- **Hiding a button is not enough.** Somebody could still call the server directly, so the server checks the role on every change. The tests try 28 different changes as owner, helper, viewer and stranger.
+- **Hiding a button is not enough.** Somebody could still call the server directly, so the server checks the role on every change. The tests try 31 different changes as owner, helper, viewer and stranger.
+- **The shortest drive.** The app gets the driving time between all places of a day and tries the orders one by one. It gives up on an order as soon as it is longer than the best one so far, so even ten places take only a moment. The first place and places with a time stay where they are.
 - **Tickets and photos are private.** Files are in closed storage. The app checks who is asking and then gives a link that works for a short time only. Before a photo is sent, the browser makes it smaller and takes the place and date out of the file.
 - **A removed friend must stay out.** Removing somebody closes their page and stops the old invite links.
 - **Photos must show the right place.** The app takes a photo from Wikipedia only if the name fits and the location is close by. If there is none, the place keeps a coloured icon.
