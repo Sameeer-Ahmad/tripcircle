@@ -2,12 +2,13 @@ import { db } from "@/lib/db";
 
 export const maxSearchesPerDay = 200;
 
-export async function countSearch(userId: string) {
+export async function countSearch(userId: string, count = 1) {
   const [person] = await db.$queryRaw<{ searchCount: number }[]>`
     UPDATE "Person"
     SET
       "searchCount" =
-        CASE WHEN "searchDay" = CURRENT_DATE THEN "searchCount" + 1 ELSE 1 END,
+        CASE WHEN "searchDay" = CURRENT_DATE THEN "searchCount" ELSE 0 END
+        + ${count},
       "searchDay" = CURRENT_DATE
     WHERE id = ${userId}::uuid
     RETURNING "searchCount"
