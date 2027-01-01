@@ -7,13 +7,14 @@ import {
 } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
 import { PlaceRow } from "@/features/places/place-row";
+import { BestOrderButton } from "@/features/plan/best-order-button";
 import { DayHeading } from "@/features/plan/day-heading";
 import { DayTicket } from "@/features/plan/day-ticket";
 import { getDayDropId } from "@/features/plan/drop-target";
 import type { Place } from "@/features/plan/plan-queries";
 import { useTripPlan } from "@/hooks/use-trip-plan";
 import { useTripView } from "@/hooks/use-trip-view";
-import { getDayColor, type TripDayInfo } from "@/lib/trip-days";
+import { getDayColor, ideasDay, type TripDayInfo } from "@/lib/trip-days";
 
 type DaySectionProps = {
   day: TripDayInfo;
@@ -47,14 +48,19 @@ export function DaySection({ day, places }: DaySectionProps) {
         </SortableContext>
         {!places.length && <p className="text-muted">Nothing here yet.</p>}
         {canEdit && (
-          <button
-            type="button"
-            onClick={() => setPlaceForm({ draft: { dayNumber } })}
-            className="hover:bg-panel -mb-1 -ml-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 font-semibold"
-          >
-            <Plus className="size-5" aria-hidden />
-            Add a place
-          </button>
+          <div className="-mb-1 -ml-3 flex flex-wrap">
+            <button
+              type="button"
+              onClick={() => setPlaceForm({ draft: { dayNumber } })}
+              className="hover:bg-panel inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 font-semibold"
+            >
+              <Plus className="size-5" aria-hidden />
+              Add a place
+            </button>
+            {dayNumber !== ideasDay && (
+              <BestOrderButton dayNumber={dayNumber} places={places} />
+            )}
+          </div>
         )}
       </DayTicket>
     </section>

@@ -23,13 +23,22 @@ type SearchResult = {
   lon: number;
 };
 
-export function callGeoapify(path: string, options: Record<string, string>) {
+export function callGeoapify(
+  path: string,
+  options: Record<string, string>,
+  body?: object,
+) {
   const query = new URLSearchParams({
     ...options,
     apiKey: process.env.GEOAPIFY_API_KEY!,
   });
   return fetch(`${baseUrl}${path}?${query}`, {
     signal: AbortSignal.timeout(maxWaitInMs),
+    ...(body && {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   });
 }
 

@@ -25,6 +25,7 @@ import {
   updatePlace,
 } from "@/features/places/place-actions";
 import { addDay, removeDay, renameDay } from "@/features/plan/day-actions";
+import { orderDay, sortDay } from "@/features/plan/order-actions";
 import { getTripPlan } from "@/features/plan/plan-queries";
 import {
   deleteTrip,
@@ -57,6 +58,13 @@ import {
 
 jest.mock("next/cache", () => ({ refresh: jest.fn() }));
 jest.mock("next/server", () => ({ after: jest.fn() }));
+jest.mock("@/lib/drive-times", () => ({
+  getDriveTimes: async () => [
+    [0, 9, 1],
+    [9, 0, 1],
+    [1, 1, 0],
+  ],
+}));
 jest.mock("@/features/auth/session");
 
 type Change = (trip: SampleTrip) => Promise<string | undefined>;
@@ -76,6 +84,9 @@ const changesForPlanners: Record<string, Change> = {
   deletePlace: ({ id, places }) => deletePlace(id, places[0].id),
   renameDay: ({ id }) => renameDay(id, 1, "Beaches"),
   addDay: ({ id }) => addDay(id),
+  orderDay: ({ id, places: [, first, second, third] }) =>
+    orderDay(id, 2, [third.id, second.id, first.id]),
+  sortDay: ({ id }) => sortDay(id, 2),
   removeDay: ({ id }) => removeDay(id, 2),
   saveFreeDays: ({ id }) => saveFreeDays(id, [toDateInput(getToday())]),
   createPoll: ({ id }) =>
@@ -132,7 +143,17 @@ async function expectRefused(person: PersonKind, change: Change) {
 beforeAll(addPeople);
 
 beforeEach(async () => {
-  trip = await addTrip();
+  const { id } = await addTrip();
+  await db.place.createMany({
+    data: [0, 1, 2].map((position) => ({
+      ...bagaBeach,
+      dayNumber: 2,
+      position,
+      tripId: id,
+      addedBy: people.owner,
+    })),
+  });
+  trip = (await readTrip(id))!;
 });
 
 afterEach(removeTrips);

@@ -1,3 +1,9 @@
+export const maxPlacesToSort = 10;
+
+export function staysInPlace({ time }: { time: string }, position: number) {
+  return position === 0 || time !== "";
+}
+
 type OrderedPlace = { id: string; dayNumber: number };
 
 export function moveInOrder(ids: string[], movedId: string, index: number) {
